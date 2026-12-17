@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>键音工作台 · Smartype</title>
+<style>
+:root{color-scheme:light;--ink:#1b252b;--muted:#5e6d78;--line:#dce3e7;--pale:#f1f5f6;--blue:#2058bd;--tint:#ecf3ff}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f9fa;color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+header,main,footer{max-width:1232px;margin:auto;padding-inline:36px}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-block:26px 22px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{display:grid;place-items:center;width:39px;height:39px;background:#18242d;border-radius:13px;color:#fff}
+.brand b{font-size:18px;letter-spacing:-.5px}
+h1,h2,p{margin:0}
+h1{font-size:18px;font-weight:530}
+h1:before{content:"";width:1px;height:16px;display:inline-block;vertical-align:-2px;margin:0 13px 0 3px;background:#cbd4d9}
+h2{font-size:19px;letter-spacing:-.2px;font-weight:640}
+p,small,footer{color:var(--muted);font-size:13px}
+button,input,select{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:#fff;min-height:39px;padding:8px 14px;max-width:100%;min-width:0}
+button,select{cursor:pointer}
+button{font-weight:550;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+button:disabled{opacity:.48;cursor:default}
+button:not(:disabled):hover{background:var(--pale);border-color:#bacbd4}
+:focus-visible{outline:3px solid #79acfc;outline-offset:2px}
+button.solid{background:var(--blue);border-color:var(--blue);color:#fff}
+button.solid:not(:disabled):hover{background:#124397}
+button.link{color:var(--blue);border:none;background:transparent;padding-inline:9px}
+svg{flex-shrink:0;vertical-align:middle}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(435px,1fr);align-items:start;gap:20px}
+.preview,.editor{border:1px solid var(--line);border-radius:24px;min-width:0;overflow:hidden}
+.preview{position:sticky;top:18px;background:radial-gradient(ellipse at 51% 10%,#fcfdff,#edf2f5 77%);padding:24px}
+.overline{font-size:11px;font-weight:670;letter-spacing:1.9px;color:var(--muted)}
+.description{margin:6px 0 2px}
+#board{position:relative;width:94%;max-width:min(542px,58vh);margin:26px auto 28px;filter:drop-shadow(0 14px 11px rgba(26,39,54,.13)) drop-shadow(0 1px 1px rgba(26,39,54,.24))}
+#board img{width:100%;display:block;pointer-events:none}
+#board button{position:absolute;min-height:0;min-width:0;padding:0;border:0;background:none;border-radius:6px;touch-action:manipulation}
+#board button:hover,#board button[aria-pressed=true]{box-shadow:0 0 0 1.6px #fff}
+#board button.own:after{content:"";background:#9fd5ff;width:4px;height:4px;border-radius:50%;position:absolute;right:10%;top:12%}
+#board button.drop{box-shadow:0 0 0 2px #a6ceff;background:#4675ab77!important}
+#board button:active{transform:translateY(1px)}
+#listen{background:#202c38;color:#fff;border-radius:15px;padding:16px 18px;display:flex;align-items:center;gap:14px}
+#listen b{display:block;font-weight:560;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#listen small{color:#c5d1db;display:block;font-size:12px;margin-top:1px}
+#listen .reading{min-width:0;flex:1}
+#listen button{border:0;border-radius:50%;background:#f5f8fb;color:#132332;width:40px;min-height:40px;padding:0}
+#wave{width:32%;height:44px;color:#9fd5ff}
+.editor{background:#fff}
+section{padding:22px 24px}
+section+section{border-top:1px solid #e6ebef}
+.counter{font-variant-numeric:tabular-nums;color:var(--blue);font-weight:620;background:var(--tint);border-radius:20px;padding:3px 11px;font-size:13px}
+#add{width:100%;border-style:dashed;border-color:#a5bcdf;padding:17px 10px;background:#f7faff;color:var(--blue);margin:14px 0 0;white-space:normal}
+#add:not(:disabled):hover,.drop{background:#e5efff!important;border-color:var(--blue)!important}
+#add:disabled{display:none}
+#pool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+#pool:empty{display:none}
+.sample{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.sample button{border:0;background:none}
+.sample .clip{flex:1;text-align:left;justify-content:flex-start;padding:7px 5px 7px 10px;line-height:1.36}
+.sample .clip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.sample .clip small{display:block;font-size:11px;font-weight:420}
+.sample .clip svg{color:var(--blue)}
+.sample .remove{width:34px;padding:0;color:#657482}
+.sample .remove:not(:disabled):hover{background:#fff1ee;color:#ae281c}
+#target{flex:1}
+#binding{gap:8px;margin:14px 0 10px}
+#binding .solid{min-width:98px}
+#slots{display:flex;flex-wrap:wrap;gap:7px;max-height:122px;overflow:auto;padding:3px}
+#slots button{min-height:32px;font-size:13px;padding:5px 10px;border-radius:8px}
+#slots button[aria-pressed=true]{background:var(--tint);border-color:#b5ceff;color:#184a9d}
+#slots button.own:after{content:"";background:var(--blue);height:6px;width:6px;border-radius:50%}
+#current{display:flex;align-items:center;gap:5px;min-height:34px;margin-top:7px;font-size:13px}
+#current span{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1}
+#current button{padding:0 5px;min-height:32px;font-size:13px}
+#current [hidden]{display:none}
+#name{flex:1;margin-left:5px}
+#notice{margin-top:10px;min-height:22px;overflow-wrap:anywhere}
+#notice.error{color:#af2f19}
+#meter{height:4px;border-radius:4px;background:#edf1f6;margin:10px 0}
+#fill{height:100%;width:0;background:#5b89d7;border-radius:inherit}
+footer{padding-block:20px 26px;font-size:12px}
+footer span:first-child{max-width:80%}
+@media(max-width:980px){
+ header,main,footer{padding-inline:20px}
+ main{grid-template-columns:minmax(0,1fr) minmax(398px,1.1fr);gap:14px}
+ .preview,section{padding:18px}
+ #board{width:100%}
+}
+@media(max-width:790px){
+ main{display:flex;flex-direction:column;max-width:610px}
+ header,footer{max-width:610px;flex-wrap:wrap}
+ header{padding-block:16px 12px}
+ .preview,.editor{width:100%;position:static;border-radius:18px}
+ header .row{gap:6px}
+ #board{max-width:420px;margin:18px auto 20px}
+ #listen{padding:12px}
+ #listen b,.row label{font-size:13px}
+ h2{font-size:17px}
+ .overline{font-size:10px}
+}
+@media(max-width:510px){
+ header,main,footer{padding-inline:12px}
+ header .row{width:100%}
+ header .row button{flex:1}
+ #binding button{padding:8px}
+ button,select,input{font-size:14px}
+ .preview,section{padding:16px}
+ #board button{border-radius:4px}
+ #board button.own:after{width:3px;height:3px}
+ #wave{width:24%}
+ .row{gap:6px}
+ footer span:first-child{max-width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 10v4M7.5 6v12M12 3v18M16.5 8v8M21 10v4"/></svg></div><b>Smartype</b><h1>键音工作台</h1></div>
+  <div class="row"><button class="link" id="undo" disabled>撤销</button><button id="example">载入轻敲示例</button><button class="solid" id="export" disabled><svg width="16" height="16" fill="none" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>导出皮肤</button></div>
+</header>
+<main>
+ <div class="preview">
+   <div class="row"><h2>系统默认 · 深灰</h2><span class="overline">CN / 78 KEYS</span></div>
+   <p class="description">点键帽或按实体键试音。小圆点表示已单独绑定。</p>
+   <div id="board" role="group" aria-label="78 个实体键的试听区"><img alt="深灰色折叠键盘展开视图" draggable="false" src="data:image/png;base64,__BOARD__"></div>
+   <div id="listen">
+     <button id="again" aria-label="再次试听上一次的片段" disabled></button>
+     <div class="reading"><b id="last">等待试音</b><small id="source">导入录音，或先载入轻敲示例</small></div>
+     <svg viewBox="0 0 176 46" preserveAspectRatio="none" id="wave" aria-hidden="true" fill="currentColor"></svg>
+   </div>
+ </div>
+ <div class="editor">
+   <section>
+     <div class="row"><h2>普通键音</h2><div class="row"><button class="link" id="reset" disabled>清空</button><span class="counter" id="count">0 / 8</span></div></div>
+     <p>添加 1–8 段短音。没有单独绑定的键，每按一次随机播放一段。</p>
+     <button id="add">＋　选择音频或拖到这里</button>
+     <input type="file" id="normal" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" multiple hidden>
+     <div id="pool"></div>
+     <p class="description">WAV、MP3、M4A、OGG、FLAC 等，每段最长 3 秒。</p>
+   </section>
+   <section id="special">
+     <div class="row"><h2>单键绑定</h2><span class="counter" id="quantity">已绑 0 个</span></div>
+     <p class="description">选键后绑定，或把一段音频拖到键帽上。解除后恢复随机播放。</p>
+     <div class="row" id="binding"><select id="target" aria-label="选择物理键"></select><button id="bind" class="solid" disabled>绑定音频</button></div>
+     <input type="file" id="single" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" hidden>
+     <div id="slots"></div>
+     <div id="current"><span id="assigned"></span><button class="link" id="preview" disabled>试听</button><button class="link" id="unbind" hidden>解除绑定</button></div>
+   </section>
+   <section>
+     <div class="row"><label for="name">皮肤名</label><input id="name" maxlength="48" value="我的键音 · 深灰"><small id="size">0 / 4 MiB</small></div>
+     <div id="meter"><div id="fill"></div></div>
+     <p id="notice" role="status">仅在本机处理。导出后在 Smartype 0.9 或更高版本中导入皮肤。</p>
+   </section>
+ </div>
+</main>
+<footer><span>示例含 8 段合成轻敲声与 3 个专属键音。导出保留原厂外观，不含编辑标记、背光或触控板特效。</span><span>SMARTYPE　/　0.9</span></footer>
+<script type="application/json" id="layout">__LAYOUT__</script>
+<script type="application/json" id="skin">__SKIN__</script>
+<script type="application/json" id="demo">__DEMO__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), read=id=>JSON.parse($(id).textContent);
+const keys=read('layout'), base=read('skin'), demo=read('demo'), cap=4*1024*1024;
+const playIcon='<svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3Q5 1.5 6.8 2.6L17 9Q18 10 17 11L6.8 17.4Q5 18.5 5 17Z"/></svg>';
+const titles={Space:'空格',Enter:'回车',Backspace:'退格',ShiftLeft:'左 Shift',ShiftRight:'右 Shift',ControlLeft:'左 Ctrl',ControlRight:'右 Ctrl',AltLeft:'左 Alt',AltRight:'右 Alt',MetaLeft:'左 Meta',Power:'电源',Escape:'Esc'};
+const keyboard=new Map(), title=code=>titles[code]||keys.find(k=>k[0]===code)?.[1]||code;
+const button=(text,label,run,cls='')=>{
+  const b=document.createElement('button');
+  b.textContent=text; b.setAttribute('aria-label',label); b.className=cls; b.onclick=run;
+  return b;
+};
+let bank={normal:[],bindings:{}}, previous=null, target='Space', last=null, loading=false, context;
+const all=value=>[...value.normal,...Object.values(value.bindings)];
+const bytes=value=>all(value).reduce((sum,c)=>sum+c.wav.byteLength,0);
+const message=(text,error=false)=>{ $('notice').textContent=text; $('notice').classList.toggle('error',error) };
+const requireThat=(condition,text)=>{ if(!condition)throw Error(text) };
+const audio=()=>{
+  if(!context) context=new AudioContext({sampleRate:48000,latencyHint:'interactive'});
+  if(context.state==='suspended') context.resume().catch(()=>message('请点试听按钮启用音频。',true));
+  return context;
+};
+const streams=new Set();
+function stop() {
+  for(const s of streams) s.stop();
+  streams.clear();
+}
+function draw(buffer) {
+  const frame=document.createDocumentFragment();
+  const data=buffer?.getChannelData(0);
+  for(let i=0;i<44;i++){
+    let peak=0;
+    if(data){
+      const end=Math.floor((i+1)*data.length/44);
+      for(let j=Math.floor(i*data.length/44);j<end;j++) peak=Math.max(peak,Math.abs(data[j]));
+    }
+    const h=Math.max(2,42*Math.sqrt(peak));
+    const bar=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    for(const [k,v] of Object.entries({x:4*i,y:23-h/2,width:2.3,height:h,rx:1})) bar.setAttribute(k,v);
+    frame.append(bar);
+  }
+  $('wave').replaceChildren(frame);
+}
+function play(clip,which,description) {
+  const ctx=audio();
+  if(streams.size>=14) {
+    const first=streams.values().next().value;
+    first.stop(); streams.delete(first);
+  }
+  const source=ctx.createBufferSource(),gain=ctx.createGain();
+  gain.gain.value=.72;
+  source.buffer=clip.buffer;
+  source.connect(gain).connect(ctx.destination);
+  streams.add(source);source.onended=()=>streams.delete(source);source.start();
+  last=[clip,which,description]; $('again').disabled=false;
+  $('last').textContent=which+' · '+clip.name;
+  $('source').textContent=description+'　'+Math.round(clip.buffer.duration*1000)+' ms';
+  draw(clip.buffer);
+}
+function strike(code) {
+  if(loading)return;
+  target=code; selection();
+  if(!bank.normal.length) return message('已选中「'+title(code)+'」。请先添加普通键音或载入示例。');
+  const bound=bank.bindings[code];
+  if(bound) return play(bound,title(code),'单键绑定');
+  const n=Math.floor(Math.random()*bank.normal.length);
+  play(bank.normal[n],title(code),'随机 · 第 '+(n+1)+' 段');
+}
+function selection() {
+  $('target').value=target;
+  const own=bank.bindings[target];
+  $('bind').textContent=own?'更换音频':'绑定音频';
+  $('assigned').textContent=own?own.name+' · '+Math.round(own.buffer.duration*1000)+' ms':title(target)+' · 跟随普通键音';
+  $('unbind').hidden=!own;
+  for(const [code,b] of keyboard){
+    b.classList.toggle('own',!!bank.bindings[code]);
+    b.setAttribute('aria-pressed',String(code===target));
+  }
+  const shortcuts=[...new Set(['Space','Enter','Backspace',...Object.keys(bank.bindings)])];
+  const parts=[];
+  for(const code of shortcuts){
+    const b=button(title(code),'选择'+title(code),()=>strike(code));
+    b.setAttribute('aria-pressed',String(target===code));
+    b.classList.toggle('own',!!bank.bindings[code]);
+    parts.push(b);
+  }
+  $('slots').replaceChildren(...parts);
+}
+function render() {
+  const n=bank.normal.length, m=Object.keys(bank.bindings).length;
+  for(const id of ['example','reset','undo','add','target','export','bind','preview','unbind']){
+    $(id).disabled=loading || (id==='undo'&&!previous) || (id==='add'&&n===8) ||
+      (!n&&['export','bind','reset','preview'].includes(id));
+  }
+  $('count').textContent=n+' / 8';
+  $('quantity').textContent='已绑 '+m+' 个';
+  $('size').textContent=(n?(bytes(bank)/1048576).toFixed(2):'0')+' / 4 MiB';
+  $('fill').style.width=bytes(bank)*100/cap+'%';
+  $('pool').replaceChildren(...bank.normal.map((clip,i)=>{
+    const row=document.createElement('div');row.className='sample';
+    const playOne=button('','试听普通键音 '+(i+1),()=>play(clip,'试听','普通 · 第 '+(i+1)+' 段'),'clip');
+    playOne.innerHTML=playIcon;
+    const text=document.createElement('span');
+    text.textContent=clip.name;text.title=clip.name;
+    const info=document.createElement('small');
+    info.textContent='0'+(i+1)+'  /  '+Math.round(clip.buffer.duration*1000)+' ms';
+    text.append(info);playOne.append(text);
+    const del=button('×','移除普通键音 '+(i+1),()=>{
+      if(n===1&&m)return message('先添加替代音效或清空整套键音。',true);
+      commit({...bank,normal:bank.normal.filter((_,j)=>i!==j)},'已移除这段普通键音。');
+    },'remove');
+    del.disabled=loading; playOne.disabled=loading;
+    row.append(playOne,del);return row;
+  }));
+  selection();
+}
+function commit(next,text) {
+  requireThat(next.normal.length<=8&&(!Object.keys(next.bindings).length||next.normal.length),'请保留 1–8 段普通键音。');
+  requireThat(bytes(next)<=cap,'整套音效解码后超过 4 MiB，请选更短的片段。');
+  previous=bank; bank=next;
+  stop();last=null;$('again').disabled=true;
+  $('last').textContent=bank.normal.length?'可以试打了':'等待试音';
+  $('source').textContent=bank.normal.length?'点击键帽或按下实体键':'导入录音，或先载入轻敲示例';
+  draw();render();message(text);
+}
+async function transaction(task) {
+  if(loading)return;
+  loading=true;render();message('正在本机解码…');
+  try {audio();await task()}
+  catch(error){message(error.message||'导入失败，请试试 16 位 WAV。',true)}
+  finally {loading=false;render()}
+}
+function wav16(buffer) {
+  const channels=buffer.numberOfChannels, rate=buffer.sampleRate, size=buffer.length*channels*2;
+  const raw=new Uint8Array(44+size),view=new DataView(raw.buffer);
+  const text=(start,s)=>Array.from(s).forEach((c,i)=>raw[start+i]=c.charCodeAt(0));
+  const short=(at,v)=>view.setUint16(at,v,true),long=(at,v)=>view.setUint32(at,v,true);
+  text(0,'RIFF');long(4,size+36);text(8,'WAVEfmt ');long(16,16);short(20,1);short(22,channels);
+  long(24,rate);long(28,rate*channels*2);short(32,channels*2);short(34,16);text(36,'data');long(40,size);
+  for(let c=0; c<channels; c++){
+    const channel=buffer.getChannelData(c);
+    for(let i=0;i<buffer.length;i++) {
+      const v=Math.round(channel[i]*32768);
+      view.setInt16(44+(i*channels+c)*2,Math.max(-32768,Math.min(32767,v)),true);
+    }
+  }
+  return raw;
+}
+function toUri(clip) {
+  let str='';
+  for(let i=0;i<clip.wav.length;i+=8192)str+=String.fromCharCode(...clip.wav.subarray(i,i+8192));
+  return 'data:audio/wav;base64,'+btoa(str);
+}
+// A canonical PCM WAV has no metadata. Pass the original bytes through to avoid
+// resampling or rounding the recording when the browser prepares its preview.
+function isPlainWave(bytes){
+  if(bytes.byteLength<=44)return false;
+  const v=new DataView(bytes),u=i=>v.getUint32(i,true),h=i=>v.getUint16(i,true);
+  const ch=h(22),rate=u(24),n=u(40);
+  return u(0)===0x46464952 && u(4)===bytes.byteLength-8 && u(8)===0x45564157 &&
+    u(12)===0x20746d66 && u(16)===16 && h(20)===1 && ch>=1 && ch<=2 &&
+    rate>=8000 && rate<=48000 && u(28)===rate*ch*2 && h(32)===ch*2 && h(34)===16 &&
+    u(36)===0x61746164 && n===bytes.byteLength-44 && !(n%(ch*2)) && n<=rate*ch*6;
+}
+async function decode(name,bytes){
+  let buffer;
+  try {buffer=await audio().decodeAudioData(bytes.slice(0))}
+  catch {throw Error('无法解码「'+name+'」，请换用 16 位 WAV。')}
+  requireThat(buffer.duration>0&&buffer.duration<=3,'「'+name+'」超出时长，每段最长 3 秒。');
+  requireThat(buffer.numberOfChannels<=2,'请使用单声道或双声道音频。');
+  return {name,buffer,wav:isPlainWave(bytes)?new Uint8Array(bytes):wav16(buffer)};
+}
+async function localFile(file){
+  requireThat(file.size>0 && file.size<=cap,'每个原文件须非空且不超过 4 MiB。');
+  // Check the media header before allocating a decoded sample buffer.
+  const url=URL.createObjectURL(file),el=new Audio();
+  try {
+    const duration=await new Promise((resolve,reject)=>{
+      const invalid=()=>reject(Error('无法读取「'+file.name+'」，请尝试 PCM 16 位 WAV。'));
+      const timeout=setTimeout(invalid,5000);
+      el.onerror=()=>{ clearTimeout(timeout); invalid() };
+      el.onloadedmetadata=()=>{ clearTimeout(timeout); resolve(el.duration) };
+      el.preload='metadata'; el.src=url;
+    });
+    requireThat(duration>0&&duration<=3.1,'「'+file.name+'」超出时长，每段最长 3 秒。');
+  } finally {el.removeAttribute('src');URL.revokeObjectURL(url)}
+  return decode(file.name,await file.arrayBuffer());
+}
+function importFiles(files,code) {
+  const selected=Array.from(files);
+  if(!selected.length||loading)return;
+  transaction(async()=>{
+    if(code){
+      requireThat(bank.normal.length>0,'请先添加普通键音。');
+      requireThat(selected.length===1,'一个键只能绑定一段音效。');
+      const clip=await localFile(selected[0]);
+      target=code;
+      commit({...bank,bindings:{...bank.bindings,[code]:clip}},'已为「'+title(code)+'」绑定声音。');
+    }else{
+      requireThat(bank.normal.length+selected.length<=8,'普通键音最多 8 段。请先移除部分音效。');
+      const normal=bank.normal.slice();
+      for (const f of selected)normal.push(await localFile(f));
+      commit({...bank,normal},'已加入 '+selected.length+' 段普通键音，可以按键试听。');
+    }
+  });
+}
+function dropArea(id,picker,bind) {
+  const area=$(id),file=$(picker);
+  area.ondragover=e=>{e.preventDefault();area.classList.add('drop')};
+  area.ondragleave=()=>area.classList.remove('drop');
+  area.ondrop=e=>{
+    e.preventDefault();area.classList.remove('drop');
+    importFiles(e.dataTransfer.files,bind?target:null);
+  };
+  file.onchange=()=>{
+    importFiles(file.files,bind?target:null);
+    file.value='';
+  };
+}
+for(const [code,label,x,z,w,h] of keys) {
+  const b=button('','试听并选择 '+title(code),()=>strike(code));
+  b.dataset.code=code; b.title=title(code)+' · 可拖入一段音频';
+  b.ondragover=e=>{e.preventDefault();b.classList.add('drop')};
+  b.ondragleave=()=>b.classList.remove('drop');
+  b.ondrop=e=>{
+    e.preventDefault();b.classList.remove('drop');importFiles(e.dataTransfer.files,code);
+  };
+  Object.assign(b.style,{
+    left:100*((x-w/2)/.273184+.5)+'%',top:100*(z-h/2+.127110)/.253249+'%',
+    width:100*w/.273184+'%',height:100*h/.253249+'%'
+  });
+  $('board').append(b); keyboard.set(code,b);
+  $('target').add(new Option(title(code)+'　·　'+code,code));
+}
+$('target').onchange=()=>{target=$('target').value;selection()};
+$('preview').onclick=()=>strike(target);
+$('again').innerHTML=playIcon;
+$('again').onclick=()=>{if(last)play(...last)};
+$('undo').onclick=()=>{if(previous)commit(previous,'已撤销上次更改。')};
+$('reset').onclick=()=>commit({normal:[],bindings:{}},'已清空这套键音，可撤销。');
+$('unbind').onclick=()=>{
+  const bindings={...bank.bindings};delete bindings[target];
+  commit({...bank,bindings},title(target)+'已恢复随机键音。');
+};
+$('example').onclick=()=>transaction(async()=>{
+  const from=(uri,name)=>decode(name,Uint8Array.from(atob(uri.split(',')[1]),c=>c.charCodeAt(0)).buffer);
+  const normal=await Promise.all(demo.normal.map((uri,i)=>from(uri,'轻敲 0'+(i+1))));
+  const bindings={};
+  for(const [code,uri] of Object.entries(demo.bindings))bindings[code]=await from(uri,({Space:'低音长键',Enter:'双响',Backspace:'短促轻响'})[code]);
+  target='Space';
+  commit({normal,bindings},'已载入示例。试试连按字母，再按空格、回车和退格。');
+});
+$('add').onclick=()=>$('normal').click();
+$('bind').onclick=()=>$('single').click();
+dropArea('add','normal',false);dropArea('special','single',true);
+for(const event of ['drop','dragover'])window.addEventListener(event,e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  if(e.isComposing||e.metaKey||e.altKey||e.ctrlKey||!keyboard.has(e.code)||
+     e.target.closest('input,select,textarea,[contenteditable]')||e.code==='Tab')return;
+  if((e.code==='Space'||e.code==='Enter')&&e.target.closest('button:focus-visible'))return;
+  e.preventDefault();
+  if(!e.repeat)strike(e.code);
+});
+// Let a mouse click select a key without intercepting the next typed Space/Enter.
+document.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button') && e.pointerType==='mouse') {
+    e.preventDefault();document.activeElement?.blur();
+  }
+});
+$('export').onclick=()=>{
+  if(!bank.normal.length||loading)return;
+  const name=$('name').value.trim();
+  if(!name||name.length>48||/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/.test(name)) {
+    message('请输入 1–48 个可显示字符作为皮肤名。',true);$('name').focus();return;
+  }
+  const customSounds={normal:bank.normal.map(toUri),bindings:{}};
+  for(const [code,clip] of Object.entries(bank.bindings))customSounds.bindings[code]=toUri(clip);
+  const doc={...base,id:'cn.user.'+Date.now().toString(36),name,customSounds};
+  const file=new Blob([JSON.stringify(doc,null,2)+'\n'],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);
+  a.download=name.replace(/[\\/:*?"<>|]/g,'-')+'.skin.json';
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  message('已生成皮肤文件。在 Smartype 中选「导入皮肤」，确认后点「应用皮肤」。');
+};
+draw();render();
+</script>
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>星尘试色台 · Smartype</title>
+<style>
+:root{color-scheme:dark;--surface:#181c2a;--border:#30374c;--sub:#afbbd4;--aqua:#7ae9f7;--lamp:#FF75BF;--pad:#57E7FF}
+*{box-sizing:border-box}
+body{margin:0;color:#f1f4fd;background:radial-gradient(ellipse at 28% 24%,#1b203b 0,transparent 57%),#0e111c;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+main{width:min(1240px,94vw);margin:auto;padding:27px 0}
+.naming{margin-top:24px;border-top:1px solid var(--border);padding-top:19px}#skinName{width:68%;min-width:0;padding:8px 10px;border-radius:9px;background:#101423;border:1px solid var(--border);font-size:13px;color:white}#skinName::placeholder{color:#9aa5c0}
+header,.row,.brand,.buttons,.line,.segment,.colors,.caption{display:flex;align-items:center}
+header,.row,.line,.caption{justify-content:space-between}
+.brand,.buttons{gap:12px}header{gap:14px;margin-bottom:25px}
+.brand>svg{width:41px;height:41px}
+h1,h2,h3,p{margin:0}h1{font-size:22px;letter-spacing:.6px;line-height:1.35}
+.brand p,.aside,footer,p.hint{font-size:13px;color:var(--sub)}
+button,select,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button,select,.picker{border:1px solid #394155;border-radius:10px;background:#22283b;padding:8px 16px;cursor:pointer}
+button:hover,select:hover,.picker:hover{border-color:#99a6c6}
+button:active{filter:brightness(.87)}
+button:focus-visible,input:focus-visible,select:focus-visible,.picker:focus-within{outline:2px solid var(--aqua);outline-offset:3px}
+#export{background:#8be8f5;color:#0d2933;font-weight:650;border-color:transparent}
+.content{display:grid;grid-template-columns:minmax(0,1fr) 358px;gap:20px}
+.display,aside{border:1px solid var(--border);border-radius:23px;overflow:hidden}
+.display{position:relative;display:flex;flex-direction:column;padding:24px clamp(18px,2vw,32px);background:radial-gradient(ellipse at 80% 0%,#44407569,transparent 66%),radial-gradient(ellipse at 5% 90%,#1a436666,transparent 70%),#121627;isolation:isolate}
+.display:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.34;background-image:radial-gradient(1px 1px at 23px 67px,#aaaade 90%,transparent),radial-gradient(1px 1px at 97px 23px,#709fc3 90%,transparent);background-size:151px 137px,175px 197px}
+h2{max-width:56%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:19px;font-weight:620;letter-spacing:.4px}
+.caption{gap:10px} .caption .buttons{gap:8px}
+.caption button{background:#2d32496b;padding:6px 14px}
+.boardWrap{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 0;min-height:0}
+#board{width:min(100%,586px);container-type:inline-size;filter:drop-shadow(0 18px 30px #070a1b91);border-radius:4cqw;user-select:none;-webkit-user-select:none}
+#deck,.base{position:relative;background:#10122e;border:1px solid #63628c;border-radius:2.7cqw 2.7cqw 1.4cqw 1.4cqw;box-shadow:inset 0 1px 2px #9292ce59,0 3px 0 #040616;padding:0}
+#deck{aspect-ratio:273.152/121.6;background:linear-gradient(160deg,#211c45,#10102d)}
+.key{position:absolute;display:grid;place-items:center;border-radius:1.07cqw;font:500 2.1cqw/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:-.08cqw;padding:0;touch-action:manipulation;color:#f8eaff;background:var(--key);border:.13cqw solid #8174aa;box-shadow:inset 0 .22cqw .3cqw #ffffff18,0 .34cqw #070724;cursor:pointer}
+.key.long{font-size:1.57cqw}.key:active{transform:translateY(.26cqw);filter:none}
+.key:after{content:"";position:absolute;inset:-.06cqw;border-radius:inherit;opacity:var(--edge,0);box-shadow:0 0 1.6cqw var(--lamp), inset 0 0 .85cqw var(--lamp);border:.24cqw solid var(--lamp)}
+.key span{position:relative}.key span:after{content:attr(data-label);position:absolute;inset:0;color:var(--lamp);opacity:var(--legend,0);text-shadow:0 0 1.1cqw var(--lamp)}
+.key.home:before{content:"";position:absolute;bottom:.42cqw;width:1.6cqw;height:.22cqw;border-radius:1px;background:#c7c1df}
+.hinge{height:.93cqw;width:97.5%;margin:auto;background:linear-gradient(#0b0d21,#625e8d,#151732);box-shadow:0 0 0 1px #0a0b15}
+.base{aspect-ratio:273.184/118;display:flex;justify-content:center;align-items:center;border-radius:1.4cqw 1.4cqw 2.7cqw 2.7cqw;background:linear-gradient(110deg,#191639,#110f2c 45%,#191735)}
+.pad{position:relative;width:47.6%;aspect-ratio:1.244;cursor:crosshair;background:radial-gradient(ellipse at center,#27245384,transparent 70%),#100e2d;border-radius:2.3cqw;box-shadow:inset 0 .25cqw .8cqw #02041891,0 1px 1px #5f5f9a;border:1px solid #58518c;overflow:hidden;touch-action:none}
+#field,.orbit{position:absolute;width:100%;height:100%;inset:0}
+.orbit{color:var(--pad);opacity:.55;pointer-events:none}
+.wing{width:16%;position:absolute;left:5%;top:44%;opacity:.52;color:var(--pad)}
+.wing.right{left:auto;right:5%;transform:scaleX(-1)}
+.hint{text-align:center}.hint strong{color:#d6f6ff;font-weight:500}
+aside{background:var(--surface);padding:22px 23px}
+aside h3{font-size:17px;line-height:1.3}
+.section+.section{border-top:1px solid var(--border);margin-top:21px;padding-top:21px}
+.line,.segment{margin-top:15px}
+input[type=range]{width:100%;accent-color:var(--aqua);margin:0 0 0 12px;min-width:0;cursor:pointer}
+.line label,.line output,.picker{white-space:nowrap;font-size:13px}
+.line label:not(.follow){width:54px;flex:none;color:#ced6ed}.line output{width:66px;flex:none;text-align:right;font-variant-numeric:tabular-nums;color:#dce4ff}
+select{padding:5px 9px;font-size:13px}
+.segment{padding:3px;background:#0f1320;gap:2px;border-radius:11px}
+.segment button{flex:1;background:none;border:0;padding:6px 0;font-size:13px;color:var(--sub);border-radius:8px}
+.segment button[aria-pressed=true]{background:#343b56;color:white}
+.colors{justify-content:space-between;margin:15px 0 5px;gap:5px}
+.swatch{border:0;width:25px;height:25px;border-radius:50%;padding:0;background:var(--sw);box-shadow:inset 0 0 0 1px #ffffff24}
+.swatch[aria-pressed=true]{outline:1.5px solid var(--sw);outline-offset:3px}
+.swatch:focus-visible{outline:2px solid white}
+.picker{position:relative;display:flex;align-items:center;gap:8px;padding:6px 11px;font:13px/1.4 ui-monospace,Menlo,monospace}
+.picker i{width:14px;height:14px;border-radius:5px}
+.picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.follow{display:flex;align-items:center;gap:6px;font-size:13px;color:#d8e0fa}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--aqua);margin:0}
+footer{display:flex;justify-content:space-between;margin-top:15px;gap:8px;flex-wrap:wrap}
+#note{color:var(--aqua);max-width:100%}
+@media(max-width:920px){
+main{max-width:720px}.content{grid-template-columns:1fr;gap:14px}.display{padding:19px}
+.naming{grid-column:1/-1;margin:0;padding-top:14px}aside{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:20px}.section+.section{margin:0;border:0;padding:0}.boardWrap{padding:18px 0}#board{width:min(100%,510px)}
+}
+@media(max-width:680px){
+main{width:94%;padding-top:16px}header{margin-bottom:16px;flex-wrap:wrap;gap:12px}
+h1{font-size:18px}.brand>svg{width:32px}.brand{gap:8px}.brand p{font-size:11px}
+header>.buttons{gap:8px}header>.buttons button{padding:7px 10px;font-size:13px}
+aside{grid-template-columns:1fr;padding:18px}.section+.section{padding-top:20px;border-top:1px solid var(--border)}
+.display{padding:15px 11px}.caption{padding-inline:4px}.caption button{padding:5px 12px;font-size:13px}
+h2{font-size:16px}p.hint,footer{font-size:12px}.key{border-width:.6px}
+}
+@media(max-width:385px){header>.buttons{width:100%}#export{flex:1}.swatch{width:21px;height:21px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="logo" x2="1" y2="1"><stop stop-color="#9bf9fa"/><stop offset="1" stop-color="#9790ff"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#logo)"/><path d="M21 7 Q22 23 37 26 Q22 27 21 41 Q19 27 6 26 Q19 23 21 7M34 6 Q35 13 42 14 Q35 15 34 22 Q33 15 26 14 Q33 13 34 6" fill="#1e2051"/></svg>
+    <div><h1>星尘试色台</h1><p>Smartype 0.7 · 离线预览</p></div>
+  </div>
+  <div class="buttons"><button id="restore">恢复默认</button><button id="export">导出皮肤</button></div>
+</header>
+<div class="content">
+  <section class="display">
+    <div class="caption"><h2>星尘 · 流星雨</h2><div class="buttons"><button id="typeDemo">试打</button><button id="drawDemo">试画</button></div></div>
+    <div class="boardWrap">
+      <div id="board">
+        <div id="deck" aria-label="中规 78 键"></div>
+        <div class="hinge"></div>
+        <div class="base">
+          <svg class="wing" viewBox="0 0 90 32" aria-hidden="true"><path stroke="currentColor" d="M1 18h78M20 23h56M9 13h48"/><path fill="currentColor" d="M37 1l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM15 24l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg>
+          <div class="pad">
+            <svg class="orbit" viewBox="0 0 300 240" aria-hidden="true"><g transform="rotate(-31,150,120)" stroke="currentColor" fill="none" stroke-width="3"><circle cx="150" cy="120" r="40"/><ellipse cx="150" cy="120" rx="73" ry="14"/></g><g fill="currentColor"><circle cx="193" cy="51" r="4"/><circle cx="221" cy="153" r="2"/><circle cx="82" cy="88" r="2.5"/><circle cx="124" cy="180" r="2"/><circle cx="55" cy="145" r="1.6"/><circle cx="139" cy="37" r="1.9"/><circle cx="247" cy="111" r="1.8"/><circle cx="94" cy="193" r="2"/></g></svg>
+            <canvas id="field" aria-label="在此按住拖动，松手后轨迹渐隐"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="hint">点键帽或打字试灯，在<strong>触控板内拖动</strong>试画。</p>
+  </section>
+  <aside aria-label="效果设置">
+    <section class="section">
+      <div class="row"><h3>按键背光</h3><label class="picker"><i></i><span></span><input id="lamp" type="color" aria-label="自定义背光颜色"></label></div>
+      <div id="lights" class="colors" aria-label="背光色板"></div>
+      <div class="segment" id="mode" aria-label="背光模式"></div>
+      <div class="line"><label for="zone">发光区域</label><select id="zone"><option value="both">字面和键缘</option><option value="legend">字面</option><option value="edge">键缘</option></select></div>
+      <div class="line"><label for="brightness">亮度</label><input id="brightness" type="range" min="0" max="100"><output for="brightness"></output></div>
+      <div class="line"><label for="decay">余辉时间</label><input id="decay" type="range" min="100" max="2000" step="10"><output for="decay"></output></div>
+      <div class="line"><label for="period">呼吸周期</label><input id="period" type="range" min="1600" max="12000" step="100"><output for="period"></output></div>
+    </section>
+    <section class="section">
+      <div class="row"><h3>触控板轨迹</h3><label class="picker"><i></i><span></span><input id="trail" type="color" aria-label="自定义轨迹颜色"></label></div>
+      <div id="trails" class="colors" aria-label="轨迹色板"></div>
+      <div class="segment" id="kind" aria-label="轨迹模式"></div>
+      <div class="line"><label for="fade">渐隐时间</label><input id="fade" type="range" min="150" max="1800" step="10"><output for="fade"></output></div>
+      <div class="line"><span class="aside">颜色联动</span><label class="follow"><input id="follow" type="checkbox">跟随灯色</label></div>
+    </section>
+    <div class="line naming"><label for="skinName">导出名称</label><input id="skinName" type="text" maxlength="36" placeholder="留空按配色命名" autocomplete="off"></div>
+  </aside>
+</div>
+<footer><span>浏览器模拟效果，实际颜色与跟手表现以头显为准。按键与轨迹仅用于当前预览。</span><span id="note" role="status">可导出 CN 78 键 .skin.json</span></footer>
+</main>
+<script type="application/json" id="source">{"schema":1,"id":"stardust","name":"星尘 · 流星雨","version":"1.0","sku":"CN","type":"3D","keys":{"Escape":{"backgroundColor":"#633272"},"F1":{"backgroundColor":"#252652"},"F2":{"backgroundColor":"#252652"},"F3":{"backgroundColor":"#252652"},"F4":{"backgroundColor":"#252652"},"F5":{"backgroundColor":"#252652"},"F6":{"backgroundColor":"#252652"},"F7":{"backgroundColor":"#252652"},"F8":{"backgroundColor":"#252652"},"F9":{"backgroundColor":"#252652"},"F10":{"backgroundColor":"#252652"},"F11":{"backgroundColor":"#252652"},"F12":{"backgroundColor":"#252652"},"Power":{"backgroundColor":"#252652"},"Backquote":{"backgroundColor":"#252652"},"Digit1":{"backgroundColor":"#201B40"},"Digit2":{"backgroundColor":"#201B40"},"Digit3":{"backgroundColor":"#201B40"},"Digit4":{"backgroundColor":"#201B40"},"Digit5":{"backgroundColor":"#201B40"},"Digit6":{"backgroundColor":"#201B40"},"Digit7":{"backgroundColor":"#201B40"},"Digit8":{"backgroundColor":"#201B40"},"Digit9":{"backgroundColor":"#201B40"},"Digit0":{"backgroundColor":"#201B40"},"Minus":{"backgroundColor":"#252652"},"Equal":{"backgroundColor":"#252652"},"Backspace":{"backgroundColor":"#252652"},"Tab":{"backgroundColor":"#252652"},"KeyQ":{"backgroundColor":"#201B40"},"KeyW":{"backgroundColor":"#201B40"},"KeyE":{"backgroundColor":"#201B40"},"KeyR":{"backgroundColor":"#201B40"},"KeyT":{"backgroundColor":"#201B40"},"KeyY":{"backgroundColor":"#201B40"},"KeyU":{"backgroundColor":"#201B40"},"KeyI":{"backgroundColor":"#201B40"},"KeyO":{"backgroundColor":"#201B40"},"KeyP":{"backgroundColor":"#201B40"},"BracketLeft":{"backgroundColor":"#252652"},"BracketRight":{"backgroundColor":"#252652"},"Backslash":{"backgroundColor":"#252652"},"CapsLock":{"backgroundColor":"#252652"},"KeyA":{"backgroundColor":"#201B40"},"KeyS":{"backgroundColor":"#201B40"},"KeyD":{"backgroundColor":"#201B40"},"KeyF":{"backgroundColor":"#2B4663"},"KeyG":{"backgroundColor":"#201B40"},"KeyH":{"backgroundColor":"#201B40"},"KeyJ":{"backgroundColor":"#2B4663"},"KeyK":{"backgroundColor":"#201B40"},"KeyL":{"backgroundColor":"#201B40"},"Semicolon":{"backgroundColor":"#252652"},"Quote":{"backgroundColor":"#252652"},"Enter":{"backgroundColor":"#633272"},"ShiftLeft":{"backgroundColor":"#252652"},"KeyZ":{"backgroundColor":"#201B40"},"KeyX":{"backgroundColor":"#201B40"},"KeyC":{"backgroundColor":"#201B40"},"KeyV":{"backgroundColor":"#201B40"},"KeyB":{"backgroundColor":"#201B40"},"KeyN":{"backgroundColor":"#201B40"},"KeyM":{"backgroundColor":"#201B40"},"Comma":{"backgroundColor":"#252652"},"Period":{"backgroundColor":"#252652"},"Slash":{"backgroundColor":"#252652"},"ShiftRight":{"backgroundColor":"#252652"},"ArrowUp":{"backgroundColor":"#633272"},"ControlLeft":{"backgroundColor":"#252652"},"Fn":{"backgroundColor":"#252652"},"MetaLeft":{"backgroundColor":"#252652"},"AltLeft":{"backgroundColor":"#252652"},"Space":{"backgroundColor":"#633272"},"AltRight":{"backgroundColor":"#252652"},"ControlRight":{"backgroundColor":"#252652"},"ArrowLeft":{"backgroundColor":"#633272"},"ArrowRight":{"backgroundColor":"#633272"},"ArrowDown":{"backgroundColor":"#633272"}},"semantic":{},"style":{"color":"#F8EAFF","size":16,"font":"mono","mark":"orbit","rim":"#8270AA"},"backlight":{"mode":"reactive","color":"#FF75BF","brightness":0.92,"periodMs":3200,"decayMs":620,"zone":"both"},"body":{"color":"#0F102F"},"touchpad":{"color":"#100E2D"},"geometry":{"shape":"rounded","depthMm":2,"profile":"soft","allKeys":["Escape","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","Power","Backquote","Digit1","Digit2","Digit3","Digit4","Digit5","Digit6","Digit7","Digit8","Digit9","Digit0","Minus","Equal","Backspace","Tab","KeyQ","KeyW","KeyE","KeyR","KeyT","KeyY","KeyU","KeyI","KeyO","KeyP","BracketLeft","BracketRight","Backslash","CapsLock","KeyA","KeyS","KeyD","KeyF","KeyG","KeyH","KeyJ","KeyK","KeyL","Semicolon","Quote","Enter","ShiftLeft","KeyZ","KeyX","KeyC","KeyV","KeyB","KeyN","KeyM","Comma","Period","Slash","ShiftRight","ArrowUp","ControlLeft","Fn","MetaLeft","AltLeft","Space","AltRight","ControlRight","ArrowLeft","ArrowRight","ArrowDown"]},"padEffect":{"mode":"stars","fadeMs":1200,"color":"#57E7FF"}}</script>
+<script type="application/json" id="layout">[["Escape","Esc",-122.056,-109.394,16.286,10.5],["F1","F1",-103.266,-109.394,16.286,10.5],["F2","F2",-84.476,-109.394,16.286,10.5],["F3","F3",-65.686,-109.394,16.286,10.5],["F4","F4",-46.896,-109.394,16.286,10.5],["F5","F5",-28.106,-109.394,16.286,10.5],["F6","F6",-9.316,-109.394,16.286,10.5],["F7","F7",9.474,-109.394,16.286,10.5],["F8","F8",28.264,-109.394,16.286,10.5],["F9","F9",47.054,-109.394,16.286,10.5],["F10","F10",65.844,-109.394,16.286,10.5],["F11","F11",84.634,-109.394,16.286,10.5],["F12","F12",103.424,-109.394,16.286,10.5],["Power","Power",122.214,-109.394,16.286,10.5],["Backquote","～",-122.2485,-93.491,15.901,15.9],["Digit1","1",-103.7485,-93.491,15.901,15.9],["Digit2","2",-85.2485,-93.491,15.901,15.9],["Digit3","3",-66.7485,-93.491,15.901,15.9],["Digit4","4",-48.2485,-93.491,15.901,15.9],["Digit5","5",-29.7485,-93.491,15.901,15.9],["Digit6","6",-11.2485,-93.491,15.901,15.9],["Digit7","7",7.2515,-93.491,15.901,15.9],["Digit8","8",25.7515,-93.491,15.901,15.9],["Digit9","9",44.2515,-93.491,15.901,15.9],["Digit0","0",62.7515,-93.491,15.901,15.9],["Minus","-",81.2515,-93.491,15.901,15.9],["Equal","=",99.7515,-93.491,15.901,15.9],["Backspace","退格",120.2485,-93.491,19.901,15.9],["Tab","Tab",-120.2485,-74.9925,19.901,15.901],["KeyQ","Q",-99.7485,-74.991,15.901,15.9],["KeyW","W",-81.2485,-74.991,15.901,15.9],["KeyE","E",-62.7485,-74.991,15.901,15.9],["KeyR","R",-44.2485,-74.991,15.901,15.9],["KeyT","T",-25.7485,-74.991,15.901,15.9],["KeyY","Y",-7.2485,-74.991,15.901,15.9],["KeyU","U",11.2515,-74.991,15.901,15.9],["KeyI","I",29.7515,-74.991,15.901,15.9],["KeyO","O",48.2515,-74.991,15.901,15.9],["KeyP","P",66.7515,-74.991,15.901,15.9],["BracketLeft","[",85.2515,-74.991,15.901,15.9],["BracketRight","]",103.7515,-74.991,15.901,15.9],["Backslash","＼",122.2485,-74.9925,15.901,15.901],["CapsLock","Caps",-117.4985,-56.491,25.401,15.9],["KeyA","A",-94.4985,-56.491,15.901,15.9],["KeyS","S",-75.9985,-56.491,15.901,15.9],["KeyD","D",-57.4985,-56.491,15.901,15.9],["KeyF","F",-38.9985,-56.491,15.901,15.9],["KeyG","G",-20.4985,-56.491,15.901,15.9],["KeyH","H",-1.9985,-56.491,15.901,15.9],["KeyJ","J",16.5015,-56.491,15.901,15.9],["KeyK","K",35.0015,-56.491,15.901,15.9],["KeyL","L",53.5015,-56.491,15.901,15.9],["Semicolon",";",72.0015,-56.491,15.901,15.9],["Quote","’",90.5015,-56.491,15.901,15.9],["Enter","回车",115.7495,-56.491,28.899,15.9],["ShiftLeft","Shift",-111.998,-37.991,36.402,15.9],["KeyZ","Z",-83.2485,-37.991,15.901,15.9],["KeyX","X",-64.7485,-37.9915,15.901,15.901],["KeyC","C",-46.2485,-37.991,15.901,15.9],["KeyV","V",-27.7485,-37.9915,15.901,15.901],["KeyB","B",-9.2485,-37.991,15.901,15.9],["KeyN","N",9.2515,-37.9915,15.901,15.901],["KeyM","M",27.7515,-37.991,15.901,15.9],["Comma",",",46.2515,-37.9915,15.901,15.901],["Period",".",64.7515,-37.991,15.901,15.9],["Slash","/",83.2515,-37.9915,15.901,15.901],["ShiftRight","Shift",112.002,-37.9915,36.402,15.901],["ArrowUp","↑",103.7495,-23.7,15.901,7.484],["ControlLeft","Ctrl",-122.2485,-19.4915,15.901,15.901],["Fn","Fn",-103.7495,-19.4915,15.901,15.901],["MetaLeft","Start",-85.2465,-19.4915,15.901,15.901],["AltLeft","Alt",-66.748,-19.4915,15.9,15.901],["Space","空格",-9.249,-19.4915,93.9,15.901],["AltRight","Alt",48.2495,-19.4915,15.901,15.901],["ControlRight","Ctrl",66.7515,-19.4915,15.901,15.901],["ArrowLeft","←",85.2505,-19.4915,15.901,15.901],["ArrowRight","→",122.2485,-19.4915,15.901,15.901],["ArrowDown","↓",103.7495,-15.281,15.901,7.484]]</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), template=JSON.parse(el('source').textContent),
+      keys=JSON.parse(el('layout').textContent), deck=el('deck'), pad=el('field'), ctx=pad.getContext('2d');
+const colors=['#FF634F','#FFB845','#FFE97B','#61FFC1','#36E4FF','#5686FF','#BD87FF','#FF75BF','#FFFFFF'];
+const names=['珊瑚红','琥珀','柠檬黄','薄荷','冰蓝','钴蓝','紫罗兰','玫瑰粉','白色'];
+const states=new Map(), points=[];
+let mode,kind,raf=0,drawAt=null,typeAt=null,activePointer=null,pen=null,contact=false,group=0,serial=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const secondWing=document.querySelector('.wing').cloneNode(true);
+secondWing.classList.add('right');
+document.querySelector('.base').append(secondWing);
+function schedule(){if(!raf)raf=requestAnimationFrame(render)}
+function announce(text){el('note').textContent=text}
+function option(parent,key,name,action){
+ const b=document.createElement('button');
+ b.textContent=name;b.dataset.key=key;b.onclick=action;
+ el(parent).append(b);return b;
+}
+for(const [key,name] of Object.entries({reactive:'按键',steady:'常亮',breathe:'呼吸',off:'关闭'}))
+ option('mode',key,name,()=>{mode=key;sync();if(key==='reactive')testLights()});
+for(const [key,name] of Object.entries({stars:'星尘',silk:'流光',off:'关闭'}))
+ option('kind',key,name,()=>{kind=key;clearPath();sync();if(kind!=='off'&&!reduced)testPad()});
+for(const id of ['lamp','trail']){
+ colors.forEach((c,i)=>{
+   const b=option(id==='lamp'?'lights':'trails',c,'',()=>{
+     if(id==='trail')el('follow').checked=false;
+     el(id).value=c;sync();if(!reduced)id==='lamp'?testLights():testPad();
+   });
+   b.style.setProperty('--sw',c);b.className='swatch';
+   b.title=names[i]+' '+c;
+   b.setAttribute('aria-label',(id==='lamp'?'灯色':'轨迹')+b.title);
+ });
+}
+function trailColor(){return el('follow').checked?el('lamp').value:el('trail').value}
+function sync(){
+ for(const [group,value] of [['mode',mode],['kind',kind],['lights',el('lamp').value],['trails',trailColor()]]){
+   for(const b of el(group).children)b.setAttribute('aria-pressed',String(b.dataset.key.toLowerCase()===value.toLowerCase()));
+ }
+ for(const id of ['lamp','trail']){
+   const color=id==='lamp'?el('lamp').value:trailColor();
+   const wrapper=el(id).parentElement;
+   wrapper.children[0].style.background=color;wrapper.children[1].textContent=color.toUpperCase();
+   document.documentElement.style.setProperty(id==='lamp'?'--lamp':'--pad',color);
+ }
+ for(const id of ['brightness','decay','period','fade']){
+   el(id).nextElementSibling.textContent=el(id).value+(id==='brightness'?'%':' ms');
+ }
+ el('period').parentElement.style.display=mode==='breathe'?'flex':'none';
+ el('decay').parentElement.style.display=mode==='reactive'?'flex':'none';
+ el('brightness').disabled=mode==='off';el('zone').disabled=mode==='off';el('fade').disabled=kind==='off';
+ announce('可导出 CN 78 键 .skin.json');schedule();
+}
+for(const id of ['lamp','trail','zone','brightness','decay','period','fade','follow']){
+ el(id).oninput=()=>{if(id==='trail')el('follow').checked=false;sync()};
+ el(id).onchange=()=>{if(!reduced)(['trail','fade','follow'].includes(id)?testPad:testLights)()};
+}
+function press(code,source,on){
+ const s=states.get(code);if(!s)return;
+ if(on){s.down.add(source);s.release=null}
+ else if(s.down.delete(source)&&!s.down.size)s.release=performance.now();
+ schedule();
+}
+for(const [code,label,x,z,w,d] of keys){
+ const b=document.createElement('button'),span=document.createElement('span');
+ span.textContent=label;span.dataset.label=label;b.append(span);
+ b.id='k-'+code;b.className='key'+(label.length>2||d<10?' long':'')+(['KeyF','KeyJ'].includes(code)?' home':'');
+ b.style.cssText='left:'+((x-w/2+136.576)/2.73152)+'%;top:'+((z-d/2+124.1)/1.216)+'%;width:'+w/2.73152+'%;height:'+d/1.216+'%;--key:'+template.keys[code].backgroundColor;
+ b.addEventListener('pointerdown',e=>{
+   if(e.button!==0)return;
+   b.setPointerCapture(e.pointerId);press(code,e.pointerId,true);
+ });
+ for(const name of ['pointerup','lostpointercapture','pointercancel'])b.addEventListener(name,e=>press(code,e.pointerId,false));
+ b.onclick=e=>{if(!e.detail){press(code,'action',true);setTimeout(()=>press(code,'action',false),160)}};
+ deck.append(b);states.set(code,{b,down:new Set(),release:null});
+}
+window.addEventListener('keydown',e=>{
+ if(e.repeat||e.altKey||e.metaKey||e.ctrlKey||e.isComposing||e.target.matches('input[type=text],textarea')||
+   (e.target.matches('input,select')&&['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Space','Enter'].includes(e.code))||
+   (e.target.matches('button')&&['Enter','Space'].includes(e.code)))return;
+ press(e.code,'key',true);
+});
+window.addEventListener('keyup',e=>press(e.code,'key',false));
+function endInput(){
+ activePointer=null;pen=null;contact=false;drawAt=null;typeAt=null;
+ for(const s of states.values()){s.down.clear();s.release=null}
+ schedule();
+}
+window.addEventListener('blur',endInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endInput()});
+const sequence=['KeyS','KeyT','KeyA','KeyR','KeyD','KeyU','KeyS','KeyT'];
+function testLights(){
+ if(mode==='off'||+el('brightness').value===0){announce('开启背光并调高亮度后再试打');return}
+ typeAt=performance.now();schedule();
+}
+function keysFrame(t){
+ const level=Number(el('brightness').value)/100,zone=el('zone').value,delay=+el('decay').value;
+ let live=mode==='breathe';
+ if(typeAt!==null){
+   const i=Math.floor((t-typeAt)/158);
+   for(const key of new Set(sequence)){
+      const s=states.get(key);
+      if(i>=0 && sequence[i]===key){s.down.add('demo');s.release=null}
+      else if(s.down.delete('demo')&&!s.down.size)s.release=t;
+   }
+   if(i>=sequence.length)typeAt=null;else live=true;
+ }
+ for(const {b,down,release} of states.values()){
+   const held=down.size>0;
+   let glow=0;
+   if(mode==='steady')glow=1;
+   else if(mode==='breathe')glow=.58-.42*Math.cos(t*2*Math.PI/Number(el('period').value));
+   else if(mode==='reactive'){
+      glow=held?1:release===null?0:Math.pow(1-Math.min(1,Math.max(0,(t-release)/delay)),2);
+      if(!held&&glow>0)live=true;
+   }
+   const next=Math.round(glow*level*255)/255;
+   const signature=zone+'-'+next+'-'+held;
+   if(b.dataset.state===signature)continue;
+   b.dataset.state=signature;b.style.setProperty('--edge',zone==='legend'?0:next);
+   b.style.setProperty('--legend',zone==='edge'?0:next);
+   b.style.transform=held?'translateY(.28cqw)':'';
+ }
+ return live;
+}
+function clearPath(){
+ pen=null;activePointer=null;contact=false;points.length=0;drawAt=null;
+ ctx.clearRect(0,0,pad.width,pad.height);
+}
+function testPad(){
+ if(kind==='off'){announce('先选星尘或流光，再试画');return}
+ clearPath();drawAt=performance.now();schedule();
+}
+function resize(){
+ const rect=pad.getBoundingClientRect();
+ pad.width=Math.round(rect.width*Math.min(devicePixelRatio,3));
+ pad.height=Math.round(rect.height*Math.min(devicePixelRatio,3));schedule();
+}
+new ResizeObserver(resize).observe(pad);
+function updatePen(e){
+ if(activePointer!==e.pointerId)return;
+ const r=pad.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;
+ pen=u<0||v<0||u>1||v>1?null:{x:u*127.4,y:v*102.4};schedule();
+}
+pad.onpointerdown=e=>{
+ if(activePointer!==null||e.button!==0)return;
+ if(kind==='off'){announce('先选星尘或流光');return}
+ if(drawAt!==null)clearPath();
+ pad.setPointerCapture(e.pointerId);activePointer=e.pointerId;contact=false;updatePen(e);
+};
+pad.onpointermove=updatePen;
+pad.onlostpointercapture=pad.onpointerup=pad.onpointercancel=e=>{
+ if(activePointer!==e.pointerId)return;
+ if(pen)sample(performance.now(),pen);
+ activePointer=null;pen=null;contact=false;schedule();
+};
+function sample(t,p){
+ if(!p){contact=false;return}
+ const prev=points.at(-1),dist=prev?Math.hypot(p.x-prev.x,p.y-prev.y):0;
+ if(!contact||!prev||dist>32||t-prev.time>100)group++;
+ else if(dist<.7){prev.time=t;return}
+ if(points.length===88)points.shift();
+ points.push({...p,index:++serial,group,time:t});contact=true;
+}
+function spot(x,y,r,color,opacity,star=false){
+ if(opacity<.005||r<=.1)return;
+ ctx.globalAlpha=Math.min(1,opacity);
+ const glow=star?r*.56:r;
+ const fade=ctx.createRadialGradient(x,y,0,x,y,glow);
+ fade.addColorStop(0,color);fade.addColorStop(.4,color+'65');fade.addColorStop(1,color+'00');
+ ctx.fillStyle=fade;ctx.fillRect(x-r,y-r,r*2,r*2);
+ if(star){
+   ctx.beginPath();ctx.moveTo(x,y-r);
+   ctx.bezierCurveTo(x+.03*r,y-.08*r,x+.08*r,y-.03*r,x+r,y);
+   ctx.bezierCurveTo(x+.08*r,y+.03*r,x+.03*r,y+.08*r,x,y+r);
+   ctx.bezierCurveTo(x-.03*r,y+.08*r,x-.08*r,y+.03*r,x-r,y);
+   ctx.bezierCurveTo(x-.08*r,y-.03*r,x-.03*r,y-.08*r,x,y-r);
+   ctx.fillStyle=color;ctx.fill();
+ }
+}
+function padFrame(t){
+ ctx.resetTransform();ctx.clearRect(0,0,pad.width,pad.height);
+ if(kind==='off')return false;
+ const duration=Number(el('fade').value),color=trailColor(),stars=kind==='stars';
+ while(points.length&&t-points[0].time>=duration)points.shift();
+ let p=pen;
+ if(drawAt!==null){
+   const k=Math.max(0,(t-drawAt)/1780);
+   if(k<1)p={x:127.4*(.1+.80*k),y:102.4*(.52+.245*Math.sin((2.55*k+.4)*Math.PI))};
+   else drawAt=null;
+ }
+ sample(t,p);
+ if(!points.length)return false;
+ ctx.setTransform(pad.width/127.4,0,0,pad.height/102.4,0,0);
+ ctx.globalCompositeOperation='lighter';
+ const head=points.at(-1),energy=Math.min(1,1-(t-head.time)/duration),phase=(t%24000)*.009;
+ spot(head.x,head.y,14,color,.75*energy);spot(head.x,head.y,5.5,'#ffffff',energy);
+ if(stars){
+   spot(head.x,head.y,11,'#ffffff',energy,true);
+   for(let i=0;i<4;i++){
+     const a=.34*phase+i*1.571,d=8+3*Math.sin(a*3);
+     spot(head.x+Math.cos(a)*d,head.y+Math.sin(a)*d,4.5+2*Math.cos(phase+i*2),'#ffffff',.79*energy,true);
+   }
+ }
+ let count=stars?7:2;
+ for(let i=points.length-1;i>=0&&count<320;i--){
+   const a=points[i],b=i>0&&points[i-1].group===a.group?points[i-1]:a;
+   const age=Math.max(0,(t-a.time)/duration),strength=(1-age)**2,width=3.9*(1-.73*age);
+   const steps=Math.max(1,Math.min(24,Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)/1.45)));
+   for(let j=0;j<steps&&count<320;j++){
+     const x=a.x+(b.x-a.x)*j/steps,y=a.y+(b.y-a.y)*j/steps;
+     spot(x,y,width,color,.54*strength);count++;
+     if(j%2===0){spot(x,y,width*2.6,color,.09*strength);count++}
+   }
+   if(stars&&a.index%2===0){
+     const seed=a.index*2.39996,extent=2.8+10*age+2*Math.cos(seed*2);
+     const shine=.64+.36*Math.sin(seed+phase*1.6),size=(2.4+5.4*shine)*(1-.5*age);
+     const x=a.x+Math.sin(seed)*extent,y=a.y+Math.cos(seed)*extent;
+     spot(x,y,size*1.25,color,.24*strength);
+     spot(x,y,size,a.index%6===0?'#ffedbc':'#ffffff',shine*(1-age),true);count+=2;
+   }
+ }
+ return true;
+}
+function render(t){
+ raf=0;
+ const keysLive=keysFrame(t),padLive=padFrame(t);
+ if(keysLive||padLive)schedule();
+}
+function exportName(){
+ return el('skinName').value.replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,'').trim();
+}
+el('skinName').oninput=()=>{
+ document.querySelector('h2').textContent=exportName()||template.name;
+ announce('可导出 CN 78 键 .skin.json');
+};
+function reset(){
+ el('skinName').value='';el('skinName').oninput();
+ endInput();clearPath();
+ const b=template.backlight,p=template.padEffect;
+ mode=b.mode;kind=p.mode;
+ for(const [id,v] of Object.entries({lamp:b.color,trail:p.color||b.color,brightness:Math.round(b.brightness*100),
+   period:b.periodMs,decay:b.decayMs,zone:b.zone,fade:p.fadeMs}))el(id).value=v;
+ el('follow').checked=!p.color;sync();
+}
+el('restore').onclick=reset;el('typeDemo').onclick=testLights;el('drawDemo').onclick=testPad;
+el('export').onclick=()=>{
+ const copy=JSON.parse(JSON.stringify(template));
+ const b=copy.backlight,p=copy.padEffect;
+ Object.assign(b,{mode,color:el('lamp').value.toUpperCase(),zone:el('zone').value,brightness:Number(el('brightness').value)/100,
+                 decayMs:+el('decay').value,periodMs:+el('period').value});
+ p.mode=kind;p.fadeMs=Number(el('fade').value);
+ if(el('follow').checked)delete p.color;else p.color=trailColor().toUpperCase();
+ let hash=2166136261;
+ for(const c of JSON.stringify([b,p,exportName()]))hash=Math.imul(hash^c.charCodeAt(0),16777619);
+ const tag=(hash>>>0).toString(16).padStart(8,'0');
+ copy.id='stardust.'+tag;copy.name=exportName()||'星尘 · '+tag.slice(0,4).toUpperCase();
+ const url=URL.createObjectURL(new Blob([JSON.stringify(copy,null,2)+'\n'],{type:'application/json'}));
+ const link=document.createElement('a');link.href=url;link.download='Stardust-'+tag+'.skin.json';
+ document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+ announce('导出 '+link.download+' · 在头显导入');
+};
+reset();resize();
+if(!reduced){testLights();testPad()}
+</script>
+</body>
+</html>

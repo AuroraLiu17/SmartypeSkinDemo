@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smartype 0.7　键面原色与布光对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182721;background:#f5f6f2;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1420px;margin:auto;padding:30px clamp(18px,4vw,62px)}
+header,.tools,.row,nav,.toggles{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{border-bottom:1px solid #ced5ce;padding-bottom:16px}strong{font-weight:700}
+.brand{font-size:20px;font-weight:750;letter-spacing:-.04em}.brand span{color:#65726b;font-weight:400;letter-spacing:0;font-size:14px}
+button,label,select{font:inherit;font-size:15px;color:#374942;border:0;cursor:pointer}
+button,select{border-radius:10px;padding:8px 17px;background:transparent;font-weight:550}
+button:hover{background:#e5ebe4}button[aria-pressed=true]{color:white;background:#174a3d}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #b98600;outline-offset:2px}
+nav{gap:4px}h1{font-size:clamp(26px,3vw,40px);line-height:1.28;margin:31px 0 8px;letter-spacing:-.035em}
+p{margin:0 0 18px;color:#495e54}.tools{margin:23px 0 15px}.toggles{justify-content:flex-start}
+select{background:#fff;border:1px solid #cfd8ce;margin-left:6px;padding:6px 10px}
+input{width:16px;height:16px;accent-color:#174a3d;vertical-align:-3px}
+.grid{display:grid;gap:15px;grid-template-columns:repeat(var(--count),minmax(0,1fr))}
+article{border-radius:18px;border:1px solid #dae0d7;overflow:hidden;background:#fff}
+article .row{padding:13px 17px}.metric{font:600 19px/1.2 ui-monospace,monospace;letter-spacing:-.05em;color:#174a3d}
+figcaption{font-size:14px;padding:13px 17px;color:#506157}
+figure{margin:0;position:relative}img{width:100%;height:auto;display:block}
+.mark figure:after{content:"";position:absolute;left:22.456%;top:33.091%;width:54.562%;height:15.454%;outline:2px solid #00ebc0;box-shadow:0 0 0 4px #20383290}
+small{color:#56645e;font-size:14px}.note{border-left:4px solid #daa332;padding-left:15px;margin:20px 0 22px;max-width:1000px}
+details{border-top:1px solid #ced5ce;padding:14px 0;font-size:14px;color:#475c53}
+summary{cursor:pointer}details p{max-width:970px;margin:9px 0}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.grid{grid-template-columns:1fr}button{font-size:14px;padding:7px 13px}.tools{margin-top:15px}main{padding-top:16px}}
+</style>
+<main>
+<header><div class="brand">Smartype　<span>0.7.0　/　PICO 6.3 模拟器</span></div>
+<nav aria-label="对照项目"><button id="material">键面材质</button><button id="surround">沉浸度</button><button id="light">虚拟布光</button></nav></header>
+<h1 id="title"></h1><p id="sub"></p>
+<div class="tools">
+<div class="toggles">
+<label id="choice">布光<select id="studio"><option value="DIM">弱光</option><option value="ROOM" selected>自然</option><option value="BRIGHT">补光</option></select></label>
+<label><input type="checkbox" id="mark"> 显示采样框</label>
+</div><small>右上角数值为键区平均亮度编码，范围 0–255</small>
+</div>
+<div id="cards" class="grid" aria-live="polite"></div>
+<p class="note" id="note"></p>
+<details><summary>采样方法及局限</summary>
+<p>同一版本、同一皮肤、关闭背光，使用模拟器默认观察位置。图中面板显示应用内实际选项。所有示例均从 1920 × 1080 的空间截图裁取同一矩形，画面未调色。亮度编码取自原截图中横向 [774, 1085)、纵向 [629, 714) 的 311 × 85 像素，包含字形和键缝，逐像素计算 0.2126 R + 0.7152 G + 0.0722 B 后取均值。</p>
+<p>本页仅用于比较同一场景的截图。它无法测量真实照度、面板出光或真人感受到的亮度。沉浸度来自系统读数，实景透视使用独立的 Mixed 模式。虚拟布光只改变场景中的灯光。真机上还要检查不同房间的透视曝光及手部遮挡。</p>
+</details></main>
+<script type="application/json" id="data">__SMARTYPE_JSON__</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
+const finishes={ORIGINAL:'原色',PBR:'受光',SOFT:'柔光'}, lighting={DIM:'弱光',ROOM:'自然',BRIGHT:'补光'};
+const descriptions={ORIGINAL:'Unlit · 保留印刷色',SOFT:'PBR · 加入基础自发光',PBR:'PBR · 跟随场景光照'};
+let tab='material';
+function render(){
+ for(const k of ['material','surround','light']) $(k).setAttribute('aria-pressed',String(k===tab));
+ const group=tab==='material', immersion=tab==='surround';
+ $('choice').hidden=!group;
+ const options=group?['PBR','SOFT','ORIGINAL']:immersion?['MIXED','LIGHT','STUDIO','FULL']:['DIM','ROOM','BRIGHT'];
+ const rows=options.map(s=>data.find(r=>group?(r.surround==='MIXED'&&r.finish===s&&r.studio===$('studio').value):
+   immersion?(r.finish==='ORIGINAL'&&r.surround===s&&r.studio==='ROOM'):(r.finish==='PBR'&&r.surround==='FULL'&&r.studio===s)));
+ $('cards').style.setProperty('--count',rows.length);
+ $('title').textContent=group?'同一束光下，键面有多亮？':immersion?'改变沉浸度，保留同一张键面':'光线如何改变受光键面？';
+ $('sub').textContent='皮卡丘 · 十万伏特　/　背光关闭　/　'+(group?'实景透视 · '+lighting[$('studio').value]:immersion?'原色 · 自然布光':'受光 · 沉浸 100%');
+ const luma=rows.map(r=>r.meanLuma);
+ const delta=Math.round(100*(luma[2]/luma[0]-1));
+ $('note').textContent=group?'这组画面里，原色的键区平均值比受光'+(delta>=0?'高 ':'低 ')+Math.abs(delta)+'%。想保留明暗起伏时，可选柔光。':
+   immersion?'四个场景的键区均值相差最多 '+(Math.max(...luma)-Math.min(...luma)).toFixed(2)+'。原色不参与灯光计算，系统的透视合成和背景仍会改变视觉反差。':
+   '虚拟弱光降低了环境光的贡献，补光增加了一盏无阴影方向光。可观察字母、黄色键帽和深色键缝在不同光照下的反差。';
+ $('cards').replaceChildren(...rows.map(r=>{
+   const el=document.createElement('article'), title=group?finishes[r.finish]:immersion?(r.actual?'沉浸 '+r.actual+'%':'实景透视'):lighting[r.studio];
+   const detail=group?descriptions[r.finish]:immersion?(r.actual?'渐进式沉浸':'Mixed · 房间透视'):'受光 · '+lighting[r.studio];
+   el.innerHTML='<div class="row"><strong>'+title+'</strong><span class="metric">'+r.meanLuma.toFixed(1)+'</span></div><figure><img alt="'+title+'的模拟器键盘截图" src="'+r.image+'"></figure><figcaption>'+detail+'</figcaption>';
+   return el;
+ }));
+}
+for(const k of ['material','surround','light']) $(k).onclick=()=>{tab=k;render()};
+$('studio').onchange=render;$('mark').onchange=()=>{$('cards').classList.toggle('mark',$('mark').checked)};render();
+</script></html>

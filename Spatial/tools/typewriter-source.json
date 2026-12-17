@@ -1,0 +1,34 @@
+{
+  "app": "com.keyboardgame.typewriter",
+  "version": "1.10.18",
+  "code": 41,
+  "revision": "R38",
+  "sha256": "5bcd83ef15c8e5af21786489836384215e3cf18377518ce1e2c1d366bed92b9b",
+  "path": "KeyboardGame/typewriter/swan/app",
+  "files": {
+    "tw_designer_key_a.wav": "302971c15f675c1de387d381a5c56f292137502ed66f1bfc7a2e72d99b447ab8",
+    "tw_designer_key_b.wav": "3ad8350a7b13871cb930ccf4cb8c3857db49c09d3239088568d7b801192a8cb9",
+    "tw_designer_key_c.wav": "e95cc4607f13a793553e121707dd0dbe2e53d7ad64636a7e1262bc4302067114",
+    "tw_designer_key_d.wav": "2e2e670fdf4d5e4c9b6b3404fa14ec7dc0d5b153c0e8cbcadca09b7a90564460",
+    "tw_space.wav": "6cae26f08d840542d4767d421be9c48cc5d8564b6731673a5ebb7f84af633fb2",
+    "tw_keycap_snap.wav": "b7bd22daa93ae51b7fd7764429c585826163f6849309f7a0d2e8696bc8ff4b9e",
+    "tw_link.wav": "05c65b4f865d3ada51497226a074ff4c8ab20fb42650627dae6a9eca32774e2f",
+    "tw_bell.wav": "8c34d51b15ca53b52d9ac268fdf5928088976499bed453bf791bcf13ffd1d077",
+    "tw_detent_a.wav": "e715e2894620ae3ef579dd3bcbdfb22aefdbcf66395e9acaa503588e0f494509",
+    "tw_detent_b.wav": "7697d504535026b35c4d45373766b8aa5342ee17d5b1b19e435b1b1e17532887",
+    "tw_return_lever.wav": "ee86f5e488964a90e5cc806bbb9c9cd3273e65fe1ba55ab7dcf40b0307ffea5e",
+    "tw_return_short.wav": "9d9da61709cfd7c279580baae5badfae74a639a586664690ac9433205d3ded7a",
+    "tw_return_middle.wav": "c3c9713ce347ef11d186f561dda34c04d75b741bb56987c4679f9c91ee96a0d5",
+    "tw_return_long.wav": "c3d6b43883360b50457421233ab3ace0f587fe396143a4be78e1fbc52fba52a4",
+    "tw_return_slide.wav": "7ed569274a355eb093c85f1af7b11f20b5a566f58d3addff667fcc053fc96179",
+    "tw_return_stop.wav": "87a3cb4a094b2fddb3709e5ce90ceb5eeab3cdf1e559835a20d28b5da0303418"
+  },
+  "totalBytes": 221732,
+  "codeSha256": {
+    "MechanicalAudio.kt": "41b4d2f205a86b1d1344790917e7f098e0278d66b77a68d471eb7ca9e8d43dd3",
+    "WriterHardware.kt": "9a0dcfd7c644fbaabc7b5f2a890c1ddd84222e141d6bd4d7f955703e8df1502a",
+    "WriterStrikeQueue.kt": "08b98d037fbc84586e9d9a71423cd62e8c8285618708a0f64b316c2d2f881e6f",
+    "WriterSession.kt": "6dddef7c981feefef1cfad8bd042c99c152695624abbb0bc9c413972643e9ccd",
+    "NativeInput.kt": "57931bd084a7093f56f0ce0f22a19b9f5050c51d43c5b6326e0db28472a19f10"
+  }
+}

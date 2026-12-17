@@ -1,0 +1,351 @@
+{
+  "schema": 1,
+  "id": "aurora",
+  "name": "极光 · 键下微光",
+  "version": "1.0",
+  "sku": "CN",
+  "type": "3D",
+  "keys": {
+    "Escape": {
+      "backgroundColor": "#344581"
+    },
+    "F1": {
+      "backgroundColor": "#1F2140"
+    },
+    "F2": {
+      "backgroundColor": "#1F2140"
+    },
+    "F3": {
+      "backgroundColor": "#1F2140"
+    },
+    "F4": {
+      "backgroundColor": "#1F2140"
+    },
+    "F5": {
+      "backgroundColor": "#1F2140"
+    },
+    "F6": {
+      "backgroundColor": "#1F2140"
+    },
+    "F7": {
+      "backgroundColor": "#1F2140"
+    },
+    "F8": {
+      "backgroundColor": "#1F2140"
+    },
+    "F9": {
+      "backgroundColor": "#1F2140"
+    },
+    "F10": {
+      "backgroundColor": "#1F2140"
+    },
+    "F11": {
+      "backgroundColor": "#1F2140"
+    },
+    "F12": {
+      "backgroundColor": "#1F2140"
+    },
+    "Power": {
+      "backgroundColor": "#1F2140"
+    },
+    "Backquote": {
+      "backgroundColor": "#1F2140"
+    },
+    "Digit1": {
+      "backgroundColor": "#15233D"
+    },
+    "Digit2": {
+      "backgroundColor": "#15233D"
+    },
+    "Digit3": {
+      "backgroundColor": "#15233D"
+    },
+    "Digit4": {
+      "backgroundColor": "#15233D"
+    },
+    "Digit5": {
+      "backgroundColor": "#15233D"
+    },
+    "Digit6": {
+      "backgroundColor": "#15233D"
+    },
+    "Digit7": {
+      "backgroundColor": "#15233D"
+    },
+    "Digit8": {
+      "backgroundColor": "#15233D"
+    },
+    "Digit9": {
+      "backgroundColor": "#15233D"
+    },
+    "Digit0": {
+      "backgroundColor": "#15233D"
+    },
+    "Minus": {
+      "backgroundColor": "#1F2140"
+    },
+    "Equal": {
+      "backgroundColor": "#1F2140"
+    },
+    "Backspace": {
+      "backgroundColor": "#1F2140"
+    },
+    "Tab": {
+      "backgroundColor": "#1F2140"
+    },
+    "KeyQ": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyW": {
+      "backgroundColor": "#20516B"
+    },
+    "KeyE": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyR": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyT": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyY": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyU": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyI": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyO": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyP": {
+      "backgroundColor": "#15233D"
+    },
+    "BracketLeft": {
+      "backgroundColor": "#1F2140"
+    },
+    "BracketRight": {
+      "backgroundColor": "#1F2140"
+    },
+    "Backslash": {
+      "backgroundColor": "#1F2140"
+    },
+    "CapsLock": {
+      "backgroundColor": "#1F2140"
+    },
+    "KeyA": {
+      "backgroundColor": "#20516B"
+    },
+    "KeyS": {
+      "backgroundColor": "#20516B"
+    },
+    "KeyD": {
+      "backgroundColor": "#20516B"
+    },
+    "KeyF": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyG": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyH": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyJ": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyK": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyL": {
+      "backgroundColor": "#15233D"
+    },
+    "Semicolon": {
+      "backgroundColor": "#1F2140"
+    },
+    "Quote": {
+      "backgroundColor": "#1F2140"
+    },
+    "Enter": {
+      "backgroundColor": "#344581"
+    },
+    "ShiftLeft": {
+      "backgroundColor": "#1F2140"
+    },
+    "KeyZ": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyX": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyC": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyV": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyB": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyN": {
+      "backgroundColor": "#15233D"
+    },
+    "KeyM": {
+      "backgroundColor": "#15233D"
+    },
+    "Comma": {
+      "backgroundColor": "#1F2140"
+    },
+    "Period": {
+      "backgroundColor": "#1F2140"
+    },
+    "Slash": {
+      "backgroundColor": "#1F2140"
+    },
+    "ShiftRight": {
+      "backgroundColor": "#1F2140"
+    },
+    "ArrowUp": {
+      "backgroundColor": "#344581"
+    },
+    "ControlLeft": {
+      "backgroundColor": "#1F2140"
+    },
+    "Fn": {
+      "backgroundColor": "#1F2140"
+    },
+    "MetaLeft": {
+      "backgroundColor": "#1F2140"
+    },
+    "AltLeft": {
+      "backgroundColor": "#1F2140"
+    },
+    "Space": {
+      "backgroundColor": "#344581"
+    },
+    "AltRight": {
+      "backgroundColor": "#1F2140"
+    },
+    "ControlRight": {
+      "backgroundColor": "#1F2140"
+    },
+    "ArrowLeft": {
+      "backgroundColor": "#344581"
+    },
+    "ArrowRight": {
+      "backgroundColor": "#344581"
+    },
+    "ArrowDown": {
+      "backgroundColor": "#344581"
+    }
+  },
+  "semantic": {},
+  "style": {
+    "color": "#B6D5FE",
+    "size": 16,
+    "font": "mono",
+    "rim": "#334163",
+    "mark": "orbit"
+  },
+  "backlight": {
+    "mode": "reactive",
+    "color": "#36E4FF",
+    "brightness": 1.0,
+    "periodMs": 3200,
+    "decayMs": 760,
+    "zone": "both"
+  },
+  "body": {
+    "color": "#091128"
+  },
+  "touchpad": {
+    "color": "#121935"
+  },
+  "geometry": {
+    "shape": "rounded",
+    "depthMm": 2,
+    "profile": "soft",
+    "allKeys": [
+      "Escape",
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5",
+      "F6",
+      "F7",
+      "F8",
+      "F9",
+      "F10",
+      "F11",
+      "F12",
+      "Power",
+      "Backquote",
+      "Digit1",
+      "Digit2",
+      "Digit3",
+      "Digit4",
+      "Digit5",
+      "Digit6",
+      "Digit7",
+      "Digit8",
+      "Digit9",
+      "Digit0",
+      "Minus",
+      "Equal",
+      "Backspace",
+      "Tab",
+      "KeyQ",
+      "KeyW",
+      "KeyE",
+      "KeyR",
+      "KeyT",
+      "KeyY",
+      "KeyU",
+      "KeyI",
+      "KeyO",
+      "KeyP",
+      "BracketLeft",
+      "BracketRight",
+      "Backslash",
+      "CapsLock",
+      "KeyA",
+      "KeyS",
+      "KeyD",
+      "KeyF",
+      "KeyG",
+      "KeyH",
+      "KeyJ",
+      "KeyK",
+      "KeyL",
+      "Semicolon",
+      "Quote",
+      "Enter",
+      "ShiftLeft",
+      "KeyZ",
+      "KeyX",
+      "KeyC",
+      "KeyV",
+      "KeyB",
+      "KeyN",
+      "KeyM",
+      "Comma",
+      "Period",
+      "Slash",
+      "ShiftRight",
+      "ArrowUp",
+      "ControlLeft",
+      "Fn",
+      "MetaLeft",
+      "AltLeft",
+      "Space",
+      "AltRight",
+      "ControlRight",
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowDown"
+    ]
+  }
+}
