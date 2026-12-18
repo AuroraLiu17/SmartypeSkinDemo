@@ -84,6 +84,32 @@ class SkinRulesTest {
         reject(("[".repeat(8000) + "]".repeat(8000)).toByteArray())
         assertThrows(IllegalArgumentException::class.java) { ByteArray(FILE_LIMIT+1).inputStream().boundedData() }
     }
+    @Test fun palmRoundTripAndMappedLegend() {
+        val original=json
+        val pad=original.getAsJsonObject("touchpad")
+        val image=pad.remove("art")
+        pad.add("leftArt",image)
+        pad.add("rightArt",image)
+        val f2=original.getAsJsonObject("keys").getAsJsonObject("F2")
+        f2.addProperty("legend","corner")
+        val bytes=original.toString().toByteArray()
+        val s=codec.decode(bytes)
+        assertNull(s.padArt)
+        assertNotNull(s.leftArt)
+        assertSame(s.leftArt,s.rightArt)
+        assertTrue(s.keys.getValue("F2").corner)
+        assertEquals("AI",s.resolve(key("F2"), Mapping(f2="AI")).semantic)
+        val copy=codec.decode(exportData(bytes,s,keys,s.backlight))
+        assertArrayEquals(s.leftArt,copy.leftArt)
+        assertArrayEquals(s.rightArt,copy.rightArt)
+        for (field in listOf("leftArt","rightArt","other")) {
+            pad.addProperty(field,"https://invalid")
+            reject(original.toString().toByteArray())
+            pad.remove(field)
+        }
+        f2.addProperty("legend","hidden")
+        reject(original.toString().toByteArray())
+    }
     @Test fun invalidArtBlockedBeforeBitmapDecode() {
         reject(json.apply { getAsJsonObject("touchpad").addProperty("art","https://untrusted") }.toString().toByteArray())
         reject(json.apply { getAsJsonObject("touchpad").addProperty("art","data:image/png;base64,AA==") }.toString().toByteArray())

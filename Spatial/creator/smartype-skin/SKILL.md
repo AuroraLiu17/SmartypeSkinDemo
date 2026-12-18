@@ -1,18 +1,31 @@
 ---
 name: smartype-skin
-description: "为 Smartype / PICO Spatial 中规 78 键实验应用制作、修改和校验 .skin.json。支持原厂深灰、主题贴图、彩色背光、触控板轨迹、内置键音，以及导入录音后随机播放与物理键独立绑定。适用于交付皮肤和创作提示词。"
+description: "为 Smartype / PICO Spatial 中规 78 键实验应用制作、修改和校验 .skin.json。支持原厂深灰、跨键插画裁切、独立左右掌托、PNG 静态预览、主题贴图、彩色背光、触控板轨迹、内置键音，以及导入录音后随机播放与物理键独立绑定。适用于交付皮肤和创作提示词。"
 ---
 
 # Smartype 键盘皮肤
 
-把用户的主题做成可以实际导入的文件。正常流程只需要 Python 3.9+ 和本技能目录。`scripts/skin.py` 会读取随附的 `assets/layout.json`，不依赖工作区或网络。
+把用户的主题做成可以实际导入的文件。基础命令只需 Python 3.9+ 和本技能目录。跨键裁切和静态预览另需 Pillow 10+，可用 python3 -m pip install "Pillow>=10" 安装。`scripts/skin.py` 会读取随附的 `assets/layout.json`，不依赖工作区或网络。
 
 ## 选择工作方式
 
 - 新建主题时确定主键、功能键、强调键、字符、外圈、机身和掌托的颜色。字符与底色保持明显对比，优先用 Space、Enter、Esc 和少数定位键表达主题。没有指定时使用 CN 3D、圆角键、默认文字、按键点亮。
 - 修改已有文件时先运行 `check`。只改键音、灯光或触控板轨迹时用 `tune`，保留原图和动态语义。其他局部改动用 JSON 解析后准确修改请求的字段，保留其余值。默认给衍生稿新 ID，并另存为目标文件。用户明确要更新原有作品时，先校验再原子替换。
 - 用户仅要灵感或文生图提示词时读 [可复制的示例](references/prompts.md)。需要逐键 PNG、动态标识、亮度范围、图片预算或排查错误时读 [字段说明](references/format.md)。
-- 有用户给的插画时用 `--art` 内嵌。新作插画只画触控板中心的静态平面图，把键帽、文字、光照交给应用。无画图工具时使用内置图案或纯色并告知选择。不要在 JSON 中编造 Base64、脚本、外链或新模型。
+- 先确定插画的位置。跨键插画用 `--mural`，左、右掌托分别用 `--left-art`、`--right-art`。仅在触控板中心要插画时使用 `--art`。保留素色触控区时省略 `--art` 并设置 `--mark none`。掌托图案不能移到空格键。无画图工具时使用内置图案或纯色并告知选择。不要在 JSON 中编造 Base64、脚本、外链或新模型。
+
+## 跨键构图与验收
+
+- Smartype 0.10.0 起支持掌托分区和角落印字。以 `assets/layout.json` 的物理中心、宽深为准。用一张 273.184 × 121.918 mm 等比例的透明 PNG（例如 3278 × 1463 px）画整幅键区插画，左上角为原点，不含下半掌托。只画印花，保留空白透明。不要画键框、字符、阴影和背光。
+- 根据[坐标换算](references/format.md)先对齐中轴再画。眼睛、耳尖、鼻尖等细节避开键缝、圆角、左上字符区及 F/J 定位线。胡须等长线可跨键，注意键缝处的延伸方向。左右掌托各画一张 52:100 的透明 PNG，中心触控区单独控制。
+- 最终文件必须先 `check`。视觉创作还要运行 `preview`、打开 PNG 看完整键盘和局部图案，检查中轴、断点、文字、左右掌托和触控区。需要时调整整图后重新裁切，直到通过。不可用自行排版的概念图替代 JSON 回读。说明离线图的近似范围，有应用原生图时优先用原生图。未运行的验证说明原因。
+
+```bash
+python3 scripts/skin.py create --id ink.cat --name '猫咪' --mural face.png --left-art left.png --right-art right.png --mark none --keys '#0B0D13' --mods '#131620' --accent '#1B202B' --deck '#191E28' --pad '#191E28' --zone edge --out Cat.skin.json
+python3 scripts/skin.py check Cat.skin.json
+python3 scripts/skin.py preview Cat.skin.json --out Cat.png
+python3 scripts/skin.py preview Cat.skin.json --mac --f2 AI --out Cat-Mac.png
+```
 
 ## 生成和验证
 

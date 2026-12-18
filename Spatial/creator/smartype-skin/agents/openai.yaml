@@ -1,4 +1,4 @@
 interface:
   display_name: "Smartype 键盘皮肤"
-  short_description: "为中规 78 键制作皮肤、背光和光迹，导入键音并按键绑定"
+  short_description: "制作中规 78 键皮肤，裁切跨键插画、装饰掌托、绑定键音并预览"
   default_prompt: "请用 $smartype-skin 保留原厂深灰外观，普通键随机播放附件中的两段敲击声，空格和回车各用对应录音，交付校验通过的 .skin.json。"

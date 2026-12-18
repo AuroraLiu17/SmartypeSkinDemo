@@ -65,7 +65,7 @@ data class PaintStyle(
 
 data class Decoration(
     val color: Int? = null, val background: ByteArray? = null, val full: ByteArray? = null,
-    val variants: Map<String, ByteArray> = emptyMap(),
+    val variants: Map<String, ByteArray> = emptyMap(), val corner: Boolean = false,
 )
 
 data class Face(
@@ -91,6 +91,7 @@ object FactoryFinish {
 data class Skin(
     val id: String = "stock", val name: String = "官方默认", val version: String = "1.0",
     val sku: String = "CN", val type: String = "2D", val body: Int = FactoryFinish.BODY, val pad: Int = FactoryFinish.PALM,
+    val leftArt: ByteArray? = null, val rightArt: ByteArray? = null,
     val padArt: ByteArray? = null, val profile: String = "soft",
     val keys: Map<String, Decoration> = emptyMap(), val semantic: Map<String, ByteArray> = emptyMap(),
     val style: PaintStyle = PaintStyle(), val backlight: Backlight = Backlight(),

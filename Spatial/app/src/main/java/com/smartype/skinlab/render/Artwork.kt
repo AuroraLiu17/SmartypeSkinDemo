@@ -189,19 +189,30 @@ internal class ArtworkMaker(private val skin: Skin, private val mapping: Mapping
             }
             val base = if (f.background!=null) skin.style.ink else
                 contrastColor(f.color, if (f.custom) skin.style.ink else 0xF4F6FB)
+            val corner=skin.keys[k.code]?.corner==true && skin.profile!="typewriter"
             val pen = ink(base).apply {
                 typeface=bold
                 textAlign=Paint.Align.CENTER
                 textSize = min(53f,h*.49f)*(localStyle.size/16f)
+                if (corner) textSize=min(textSize, min(32f,h*.34f))
                 val width = measureText(text)
                 val target = w * (if (skin.profile=="typewriter") .74f else .84f)
                 if (width > target) textSize *= target/width
             }
-            val baseline = (h-pen.ascent()-pen.descent())/2f
-            a.drawText(text,w/2,baseline,pen)
+            val cx = if (corner) 10f + pen.measureText(text)/2 else w/2
+            val cy = if (corner) 8f + pen.textSize*.54f else h/2
+            val baseline = cy-(pen.ascent()+pen.descent())/2f
+            if (corner) {
+                val outline=ink(contrastColor(base,0x080C15)).stroke(4f)
+                outline.typeface=pen.typeface
+                outline.textSize=pen.textSize
+                outline.textAlign=pen.textAlign
+                a.drawText(text,cx,baseline,outline)
+            }
+            a.drawText(text,cx,baseline,pen)
             if (skin.backlight.zone!="edge") {
                 pen.color=Color.WHITE
-                m.drawText(text,w/2,baseline,pen)
+                m.drawText(text,cx,baseline,pen)
             }
             val mark=localStyle.mark
             if (k.code=="Space" && mark!="none") {
@@ -228,7 +239,20 @@ internal class ArtworkMaker(private val skin: Skin, private val mapping: Mapping
         c.scale(c.width/244f,c.height/depth)
         c.translate(122.57f,depth*.5f)
         val bg=skin.pad
-        if(skin.hardwareShape && skin.padArt==null) return FactoryPrint.palm(c,bg)
+        // Side windows are independent, upright and contained outside the tracking surface.
+        fun side(bytes: ByteArray, center: Float) {
+            val art=decode(bytes)
+            val scale=min(52f/art.width,100f/art.height)
+            val w=art.width*scale/2
+            val h=art.height*scale/2
+            c.drawBitmap(art,null,RectF(center-w,-h,center+w,h),ink(Color.WHITE))
+        }
+        if(skin.hardwareShape && skin.padArt==null) {
+            FactoryPrint.palm(c,bg)
+            skin.leftArt?.let { side(it,-92f) }
+            skin.rightArt?.let { side(it,92f) }
+            return
+        }
         val rim=skin.style.rim ?: blend(bg,Color.WHITE,.25f)
         val mark=skin.style.mark
         val main=contrastColor(bg,skin.style.ink)
@@ -263,6 +287,12 @@ internal class ArtworkMaker(private val skin: Skin, private val mapping: Mapping
         c.drawRoundRect(frame,5f,5f,ink(rim).stroke(.58f))
         for (d in listOf(-1,1)) {
             c.save()
+            val image=if(d<0) skin.leftArt else skin.rightArt
+            if(image!=null) {
+                side(image,d*92f)
+                c.restore()
+                continue
+            }
             c.scale(d.toFloat(),1f)
             if(mark=="ribbon") {
                 repeat(3) { i -> c.drawLine(70f,-4f+i*4,110f-i*5,-4f+i*4,ink(rim).stroke(.58f)) }

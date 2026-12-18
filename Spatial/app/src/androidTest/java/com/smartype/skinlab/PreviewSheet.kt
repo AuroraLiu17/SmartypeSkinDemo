@@ -85,6 +85,69 @@ class PreviewSheet {
         }
     }
 
+    @Test fun blackcat() {
+        val fixture=InstrumentationRegistry.getInstrumentation().context.assets.open("blackcat.skin.json").use { it.readBytes() }
+        val candidate=repo.inboxFiles().firstOrNull {
+            it.name.startsWith("blackcat-") && it.length()==fixture.size.toLong() && it.readBytes().contentEquals(fixture)
+        }?.let(repo::fromInbox)
+        val codec=com.smartype.skinlab.domain.usecase.SkinCodec(keys) { require(it.size>32) }
+        val s=candidate?.entry?.skin ?: codec.decode(fixture)
+        check(s.id=="blackcat.ink" && s.keys.size==78 && s.threeD)
+        check(s.leftArt!=null && s.rightArt!=null && s.padArt==null && s.keys.getValue("Space").background==null)
+        val bank=checkNotNull(s.customSounds)
+        check(bank.normal.size==1 && bank.bindings.keys==setOf("Space","Enter") && bank.pool.size==3)
+        check(listOf("KeyA","Space","Enter").map { bank.select(it) }.distinct().size==3)
+        val light=s.backlight
+        check(light.mode==Mode.REACTIVE && light.color==0xFFFFFF && light.zone=="edge")
+        check(light.brightness==.85f && light.decayMs==650 && light.trail==PadEffect(TrailKind.STARS,null,720))
+        check(s.resolve(keys.first { it.code=="F2" },Mapping(true,"Volume")).semantic=="Volume")
+        val again=codec.decode(com.smartype.skinlab.domain.usecase.exportData(fixture,s,keys,light))
+        check(again.leftArt.contentEquals(s.leftArt) && again.rightArt.contentEquals(s.rightArt))
+        check(again.customSounds==bank && again.keys.getValue("KeyT").corner)
+        val art=ArtworkMaker(s,Mapping()).prepare(keys)
+        val bare=ArtworkMaker(s.copy(leftArt=null,rightArt=null),Mapping()).prepare(keys)
+        var left=0
+        var right=0
+        for(y in 0 until art.palm.height) for(x in 0 until art.palm.width) {
+            if(art.palm.getPixel(x,y)!=bare.palm.getPixel(x,y)) {
+                when { x<230 -> left++; x>750 -> right++; else -> error("Palm art on touch surface") }
+            }
+        }
+        check(left>500 && right>500)
+        val proof=Proof(keys,s,art)
+        val press=Presses(keys.size)
+        fun frame(time:Long):Bitmap {
+            val b=bitmap(1536,(1536f*Template.totalDepth/Template.width+.5f).toInt())
+            proof.draw(Canvas(b),b.width.toFloat(),b.height.toFloat(),light,press,time)
+            return b
+        }
+        val rest=frame(1000)
+        val t=keys.indexOfFirst { it.code=="KeyT" }
+        press.down(t,true,1001)
+        val held=frame(1002)
+        check(!rest.sameAs(held))
+        press.down(t,false,1010)
+        check(light.level(1335,false,press.releasedAt(t,1335))==.2125f)
+        val fading=frame(1335)
+        val off=frame(1660)
+        check(!fading.sameAs(rest) && rest.sameAs(off))
+        val key=keys[t]
+        val x=(Template.left(key)*.75f).toInt()
+        val y=(Template.top(key)*.75f).toInt()
+        var changed=0
+        for (j in 0 until rest.height step 2) for (i in 0 until rest.width step 2) {
+            if(rest.getPixel(i,j)!=fading.getPixel(i,j)) {
+                check(i in x-1..x+92 && j in y-1..y+92)
+                check(i !in x+12..x+77 || j !in y+12..y+77)
+                changed++
+            }
+        }
+        check(changed>60)
+        android.util.Log.i("SmartypeTest","BLACKCAT_PASS inbox=${candidate!=null} left=$left right=$right edge=$changed")
+        save(rest,"blackcat-native")
+        listOf(held,fading,off,art.albedo,art.mask,art.palm,bare.albedo,bare.mask,bare.palm).forEach { it.recycle() }
+    }
+
     @Test fun collection() {
         val all=repo.open().items.filter { it.bundled && it.skin.threeD && it.skin.id!="stock" }
         check(all.size==4)

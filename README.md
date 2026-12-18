@@ -1,14 +1,24 @@
 # Smartype 键盘皮肤实验应用
 
-Smartype 0.9.1 是一款基于 PICO Spatial SDK 6.2.8 的中规 78 键键盘皮肤实验应用。你可以在共享窗口试色、试听键音，也可以进入 Full Space，查看按键下沉、背光和触控板轨迹。皮肤仅在应用内生效，系统输入法和实体键盘灯光保持原状。
+Smartype 0.10.0 是一款基于 PICO Spatial SDK 6.2.8 的中规 78 键键盘皮肤实验应用。你可以在共享窗口试色、试听键音，也可以进入 Full Space，查看按键下沉、背光和触控板轨迹。皮肤仅在应用内生效，系统输入法和实体键盘灯光保持原状。
 
-![四款内置主题的键盘和触控板预览](Spatial/evidence/collection.png)
+[App 与 Skill 使用说明](Spatial/USAGE.md) · [下载独立 Skill ZIP](https://github.com/AuroraLiu17/SmartypeSkinDemo/raw/refs/heads/main/Spatial/creator/smartype-skin.zip) · [Skill 源码](Spatial/creator/smartype-skin) · [创作提示词](Spatial/creator/smartype-skin/references/prompts.md)
+
+## 0.10.0 新增跨键插画
+
+[小黑猫](Spatial/examples/blackcat.skin.json) 把一幅猫脸裁到 27 个键上，将印字移到键帽左上角。左右掌托可以分别贴图，中央触控板保留纯色。用新版 Skill 可直接从皮肤文件生成 [PNG 预览](Spatial/evidence/blackcat.png)。
+
+| 应用原生正视图 | 模拟器中的按键与星尘试画 |
+| --- | --- |
+| ![小黑猫和左右爪印](Spatial/evidence/blackcat-native.png) | ![按住空格并试画星尘](Spatial/evidence/blackcat-stage.png) |
 
 ## 先试一款皮肤
 
 下载仓库后，用浏览器打开 [星尘试色台](Spatial/creator/Stardust.html) 或 [键音工作台](Spatial/creator/KeySounds.html)。这两个页面都能在本地运行。导出单个 `.skin.json` 文件，即可在应用中导入。
 
 也可以直接试用 [星尘](Spatial/examples/Stardust.skin.json) 和 [轻敲](Spatial/creator/FactoryAudio.skin.json)。选中皮肤后点「试打」查看反馈，点「应用皮肤」保存。无需实体键盘即可进入「空间预览」。要让模型跟随实物，请连接受支持的键盘和触控板，选择「贴合真机」并授权空间数据访问。
+
+![四款内置主题的键盘和触控板预览](Spatial/evidence/collection.png)
 
 ## 构建与测试
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create and check single-file Smartype CN skins. Python 3.9+, no required dependencies."""
+"""Create and check single-file Smartype CN skins. Python 3.9+, Pillow for murals and previews."""
 import argparse
 import base64
 import io
@@ -247,10 +247,12 @@ def validate(s):
     visible = s['type']=='3D' and isinstance(geometry,dict) and geometry.get('profile')=='factory'
     for code, rule in s['keys'].items():
         check(ID.fullmatch(code) and (not cn or code in IDS), '未知键位 ' + code[:65])
-        fields(rule, 'backgroundColor background full variants', code)
+        fields(rule, 'backgroundColor background full variants legend', code)
         for key, v in rule.items():
             if key == 'backgroundColor':
                 rgb(v)
+            elif key == 'legend':
+                check(v in ('center','corner'), '未知字符位置')
             elif key == 'variants':
                 images(v)
             else:
@@ -269,10 +271,11 @@ def validate(s):
     check(style.get('font', 'sans') in ('sans', 'serif', 'mono') and style.get('mark', 'none') in MARKS, '未知字体或装饰')
     if s['type'] == '3D':
         rgb(fields(s['body'], 'color', 'body')['color'])
-        pad = fields(s['touchpad'], 'color art', 'touchpad')
+        pad = fields(s['touchpad'], 'color art leftArt rightArt', 'touchpad')
         rgb(pad['color'])
-        if 'art' in pad:
-            image(pad['art'], True)
+        for field in ('art','leftArt','rightArt'):
+            if field in pad:
+                image(pad[field], True)
         geo = fields(s['geometry'], 'shape depthMm allKeys profile', 'geometry')
         depth=0 if geo.get('profile')=='factory' else 2
         number(geo['depthMm'], depth, depth, 'depthMm', True)
@@ -330,10 +333,27 @@ def configure(a,s):
     return validate(s)
 
 
+def graphics():
+    # Locate the bundled helper even under python -I.
+    import runpy
+    try:
+        return runpy.run_path(str(HERE/'scripts/proof.py'))
+    except ImportError as exc:
+        raise ValueError('跨键裁切和预览需要 Pillow，请运行 python3 -m pip install "Pillow>=10"') from exc
+
+
 def make(a):
+    palms = dict(art=a.art, leftArt=a.left_art, rightArt=a.right_art)
+    if any(palms.values()):
+        check(a.type=='3D' and a.profile!='factory','掌托和触控板插画需要自定义 3D 轮廓')
+    if a.mural:
+        check(a.profile=='soft' and a.type=='3D','跨键插画需要 3D soft 轮廓')
+    if a.mural or a.left_art or a.right_art:
+        a.mark = a.mark or 'none'
+
     if a.profile=='factory':
         check(a.type=='3D' and not a.art and not a.only and not a.set and a.mark in (None,'none')
-              and a.rim is None and a.font=='sans', '系统默认外观不叠加贴图、单键颜色或装饰')
+              and a.rim is None and a.font=='sans' and a.size==16, '系统默认外观不叠加贴图、单键颜色或装饰')
         check((a.keys,a.mods,a.accent,a.ink,a.deck,a.pad)==('#18334D','#162038','#1A6172','#F4FFFF','#0D1927','#15263D'),
               '需要自定配色时请使用 soft 轮廓')
         s = dict(schema=1, id=a.id, name=a.name, version=a.version, sku='CN', type='3D',
@@ -358,7 +378,7 @@ def make(a):
         subset=a.only.split(',')
         check(a.type=='2D' and all(code in keys for code in subset), '--only 需要 2D 和有效物理键')
         keys={code: value for code,value in keys.items() if code in subset}
-    style=dict(color=a.ink, size=16, font=a.font, mark=a.mark or ('none' if a.type=='2D' else 'orbit'))
+    style=dict(color=a.ink, size=a.size, font=a.font, mark=a.mark or ('none' if a.type=='2D' else 'orbit'))
     if a.rim is not None or not a.only:
         style['rim'] = a.rim if a.rim is not None else '#529AA8'
     s = dict(schema=1, id=a.id, name=a.name, version=a.version, sku='CN', type=a.type, keys=keys,
@@ -368,10 +388,13 @@ def make(a):
     if a.type == '3D':
         s.update(body=dict(color=a.deck), touchpad=dict(color=a.pad),
                  geometry=dict(shape='rounded', depthMm=2, profile=a.profile, allKeys=list(IDS)))
-        if a.art:
-            data = read(a.art)
-            mime = 'jpeg' if data[:2] == b'\xff\xd8' else 'png'
-            s['touchpad']['art'] = 'data:image/' + mime + ';base64,' + base64.b64encode(data).decode('ascii')
+        for field,file in palms.items():
+            if file:
+                data = read(file)
+                mime = 'jpeg' if data[:2] == b'\xff\xd8' else 'png'
+                s['touchpad'][field] = 'data:image/' + mime + ';base64,' + base64.b64encode(data).decode('ascii')
+        if a.mural:
+            graphics()['slice_mural'](read(a.mural),LAYOUT['keys'],keys,a.legend)
     else:
         check(not a.art and a.profile == 'soft', '2D 不支持触控板图片或物理轮廓')
     if a.author:
@@ -418,7 +441,17 @@ def main():
     sub = p.add_subparsers(dest='cmd',required=True)
     sub.add_parser('check').add_argument('files',type=Path,nargs='+')
     sub.add_parser('keys')
+    preview = sub.add_parser('preview',help='按 CN 真尺寸比例绘制静态 PNG（需要 Pillow）')
+    preview.add_argument('source',type=Path)
+    preview.add_argument('--out',type=Path,required=True)
+    preview.add_argument('--mac',action='store_true')
+    preview.add_argument('--f2',choices=('Screenshot','AI','Volume'),default='Screenshot')
+    preview.add_argument('--font-file',type=Path,help='本地中文字体文件')
     c = sub.add_parser('create')
+    c.add_argument('--left-art',type=Path,help='左掌托 PNG/JPEG')
+    c.add_argument('--right-art',type=Path,help='右掌托 PNG/JPEG')
+    c.add_argument('--mural',type=Path,help='整块键盘透明 PNG，273.184 × 121.918 mm，自动按物理键裁切')
+    c.add_argument('--legend',choices=('center','corner'),default='corner',help='跨键插画上的印字位置')
     t = sub.add_parser('tune',help='保留图案和键面，调整已有皮肤的背光、轨迹或键音')
     t.add_argument('source',type=Path)
     for cmd in (c,t):
@@ -434,6 +467,7 @@ def main():
         cmd.add_argument('--trail-color',help='轨迹 #RRGGBB，follow 跟随背光')
         cmd.add_argument('--fade',type=int,help='轨迹消退毫秒数 150–1800')
     c.add_argument('--author')
+    c.add_argument('--size',type=int,default=16,help='常规字符大小 10–24')
     t.add_argument('--mode',choices=MODES)
     t.add_argument('--color')
     t.add_argument('--zone',choices=ZONES)
@@ -456,6 +490,13 @@ def main():
     a = p.parse_args()
     if a.cmd == 'keys':
         print(' '.join(IDS))
+        return
+    if a.cmd == 'preview':
+        skin=validate(parse(read(a.source)))
+        check(skin['sku'] in ('CN','DEMO78'), '只支持 CN 模板')
+        check(a.out.suffix.lower()=='.png' and a.out.resolve()!=a.source.resolve(),'预览请另存为 PNG')
+        graphics()['preview'](skin,LAYOUT['keys'],a)
+        print('OK  CN 78 键静态预览（字体、原厂印字和内置装饰近似，未模拟光效）',a.out)
         return
     if a.cmd in ('create','tune'):
         write_skin(tune(a) if a.cmd == 'tune' else make(a), a.out)

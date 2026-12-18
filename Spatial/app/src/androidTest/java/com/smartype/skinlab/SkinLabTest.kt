@@ -1058,6 +1058,59 @@ class SkinLabTest {
         }
     }
 
+    @Test fun blackcatStage() {
+        start()
+        val repo=SkinRepository(app)
+        val initial=repo.open().active.token
+        val data=inst.context.assets.open("blackcat.skin.json").use { it.readBytes() }
+        val file=repo.inboxFiles().firstOrNull {
+            it.name.startsWith("blackcat-") && it.length()==data.size.toLong() && it.readBytes().contentEquals(data)
+        }
+        val entry=file?.let { repo.fromInbox(it).entry } ?:
+            Entry("demo-blackcat",SkinCodec(app.lab.layout) { require(it.size>32) }.decode(data))
+        val hold=args.getString("holdMs","0").toLong().coerceIn(0,12000)
+        try {
+            ui { choose(entry) }
+            await("blackcat") { eligible && selected?.skin?.id=="blackcat.ink" && soundReady }
+            ui {
+                surround=Surround.FULL
+                finish=Finish.ORIGINAL
+                reopenView=DeskBookmark(0f,1.04f,1.85f,Trim(),Trim(),null)
+                openSpace(false)
+            }
+            await("cat stage") { stageReady && inStage && soundReady && !tracked }
+            val cues=mutableSetOf<Int>()
+            for(code in listOf("KeyT","Enter","Space")) {
+                ui {
+                    val cue=physical(code,true,SystemClock.uptimeMillis(),false)
+                    cues.add(checkNotNull(cue?.clipIndex))
+                }
+                SystemClock.sleep(180)
+                if(code=="Space") {
+                    Log.i("SmartypeTest","CAT_READY inbox=${file!=null} distinctClips=${cues.size}")
+                    repeat((hold/1500).toInt()+1) {
+                        ui { padInput.demo() }
+                        SystemClock.sleep(1500)
+                    }
+                }
+                ui { assertNull(physical(code,false,SystemClock.uptimeMillis(),false)) }
+                SystemClock.sleep(680)
+            }
+            assertEquals(3,cues.size)
+            SystemClock.sleep(500)
+            ui {
+                assertNull(stageError)
+                assertTrue(stageReady && inStage && !padInput.hands && !padInput.capturing)
+                assertEquals(entry.skin.backlight,light)
+            }
+        } finally {
+            ui { if (inStage) requestClose=true }
+            await("exit cat") { !inStage && eligible && libraryResumed }
+            ui { choose(checkNotNull(active)) }
+            assertEquals(initial,repo.open().active.token)
+        }
+    }
+
     @Test fun spacePreview() {
         start()
         val name=args.getString("skin","volt")

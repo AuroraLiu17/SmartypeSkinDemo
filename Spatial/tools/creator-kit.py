@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack only the portable creation skill, nine ready-to-import skins, the model and offline tools."""
+"""Pack only the portable creation skill, ten ready-to-import skins, the model and offline tools."""
 from pathlib import Path
 import json
 import base64
@@ -16,8 +16,8 @@ skills=root/'creator/smartype-skin'
 archive=root/'creator/Smartype-创作包.zip'
 samples=sorted((root/'app/src/main/assets/skins').glob('*.skin.json'))+sorted((root/'examples').glob('*.skin.json'))
 samples += [root/'creator/Factory.skin.json',root/'creator/FactoryAudio.skin.json']
-assert len(samples)==len({s.name for s in samples})==9
-assert [json.loads(s.read_text())['type'] for s in samples].count('3D')==7
+assert len(samples)==len({s.name for s in samples})==10
+assert [json.loads(s.read_text())['type'] for s in samples].count('3D')==8
 preview=archive.parent/'Stardust.html'
 audio=archive.parent/'KeySounds.html'
 model=archive.parent/'Smartype-系统默认.glb'
@@ -34,9 +34,17 @@ assert payload('demo',audio)==json.loads(samples[-1].read_text())['customSounds'
 assert payload('layout',audio)==[[k['code'],k['label'],k['top'][0],k['top'][2],*k['size']] for k in layout]
 assert base64.b64encode((root/'evidence/factory.png').read_bytes()).decode() in audio.read_text()
 assert model.read_bytes()[:4]==b'glTF'
-guide='''# Smartype 0.9.1 键盘皮肤创作包
+guide='''# Smartype 0.10.0 键盘皮肤创作包
 
 先解压。想试自己的录音，打开 KeySounds.html。想先看颜色和灯效，打开 Stardust.html。两个页面都可离线运行，导出的 .skin.json 可在 Smartype 中直接导入。
+
+## 先试小黑猫
+
+导入 skins/blackcat.skin.json，普通键、空格、回车分别使用三段合成猫叫。左右掌托印有小爪印，触控板静态底色保持素色。blackcat-native.png 是应用原生正视图，blackcat-stage.png 是模拟器按住空格和试画时的截图。此皮肤需要 Smartype 0.10.0 或更高版本。
+
+跨键插画用 create --mural，左右掌托用 --left-art 和 --right-art。请查看 smartype-skin/SKILL.md 中的坐标和示例。裁切和离线预览需要 Pillow 10+。在解压目录运行以下命令即可从实际文件生成静态预览。
+
+    python3 smartype-skin/scripts/skin.py preview skins/blackcat.skin.json --out cat.png
 
 ## 保留原厂外观
 
@@ -50,7 +58,7 @@ guide='''# Smartype 0.9.1 键盘皮肤创作包
 
 ## 导入和预览
 
-1. 用 Smartype 0.9.1 的「导入皮肤」打开 skins 下任一 .skin.json。也可放入 /sdcard/Android/data/com.smartype.skinlab/files/inbox/，在 Full Space 的「皮肤库 → 收件箱」选择。导出回到共享窗口。
+1. 用 Smartype 0.10.0 的「导入皮肤」打开 skins 下任一 .skin.json。也可放入 /sdcard/Android/data/com.smartype.skinlab/files/inbox/，在 Full Space 的「皮肤库 → 收件箱」选择。导出回到共享窗口。
 2. 想看灯效，选 Stardust.skin.json。「背光」的试打会逐键亮起玫粉色。「轨迹」的试画会在触控板留下冰蓝星尘，1200 毫秒渐隐。可点色块选色，点色号调 RGB。点「应用皮肤」保存。
 3. 贴合真机后，可选「手指跟随」并在头显确认手部追踪。光学追踪会受遮挡影响。「触控绘制」依赖系统提供绝对触点，会暂时接管光标，按 Esc 退出。试画使用示范路径。导入文件不会开启手部权限。
 4. 「环境」可调材质、布光和沉浸度。先关闭背光看「原色」，再切换「受光」比较弱光和自然光。观察设置不随皮肤导出。
@@ -64,10 +72,10 @@ guide='''# Smartype 0.9.1 键盘皮肤创作包
     python3 smartype-skin/scripts/skin.py create --id midnight --name '午夜' --mode reactive --color '#FF75BF' --decay 620 --trail stars --trail-color '#57E7FF' --fade 1200 --sound crystal --out Midnight.skin.json
     python3 smartype-skin/scripts/skin.py check Midnight.skin.json
 
-共 9 份可导入样例，7 份 3D 和 2 份 2D。factory-model.png 是原厂外观模型，collection.png 为四款主题，backlight.png 对比按住与释放，stage-trail.png 和 stage-lights.png 是模拟器里用「极光」调色的效果。适用 CN 78 键实验模板。皮卡丘主题供静态演示参考。灯效只在应用中显示。应用请用单独提供的 APK。
+共 10 份可导入样例，8 份 3D 和 2 份 2D。factory-model.png 是原厂外观模型，collection.png 为四款主题，backlight.png 对比按住与释放，stage-trail.png 和 stage-lights.png 是模拟器里用「极光」调色的效果。适用 CN 78 键实验模板。皮卡丘主题供静态演示参考。灯效只在应用中显示。应用请用单独提供的 APK。
 '''
 subprocess.run([sys.executable,str(skills/'scripts/skin.py'),'check',*map(str,samples)],check=True)
-allowed=[skills/n for n in ('SKILL.md','agents/openai.yaml','assets/layout.json','scripts/skin.py','references/format.md','references/prompts.md')]
+allowed=[skills/n for n in ('SKILL.md','agents/openai.yaml','assets/layout.json','scripts/skin.py','scripts/proof.py','references/format.md','references/prompts.md')]
 with tempfile.TemporaryDirectory(dir=archive.parent) as scratch:
     temp=Path(scratch)/archive.name
     with ZipFile(temp,'w',compression=ZIP_DEFLATED,compresslevel=8) as z:
@@ -77,7 +85,7 @@ with tempfile.TemporaryDirectory(dir=archive.parent) as scratch:
             z.write(f,f.relative_to(skills.parent))
         for f in samples:
             z.write(f,'skins/'+f.name)
-        for f in ['factory-model.png','collection.png','backlight.png','stage-trail.png','stage-lights.png']:
+        for f in ['blackcat-native.png','blackcat-stage.png','factory-model.png','collection.png','backlight.png','stage-trail.png','stage-lights.png']:
             z.write(root/'evidence'/f,f)
     with ZipFile(temp) as z:
         assert z.testzip() is None
@@ -136,6 +144,46 @@ with tempfile.TemporaryDirectory(dir=archive.parent) as scratch:
         status=subprocess.run([sys.executable,'-B',str(tool),*map(str,args)],capture_output=True)
         assert (status.returncode==0)==ok,(args,status.stderr.decode()[:300])
         if not ok:assert '校验失败' in status.stderr.decode()
+    # Verify the actual extracted tool, with no source-tree imports.
+    from PIL import Image, ImageDraw
+    cat=Path(scratch)/'skins/blackcat.skin.json'
+    catdoc=json.loads(cat.read_text())
+    assert set(catdoc['touchpad'])=={'color','leftArt','rightArt'}
+    assert not catdoc['keys']['Space'].get('background')
+    assert all(catdoc['keys'][code].get('legend')=='corner' for code in ['KeyT','KeyI','KeyH'])
+    art=Path(scratch)/'mural.png'
+    tile=Image.new('RGBA',(1639,732))
+    x,y=next((k['top'][0]*1000,k['top'][2]*1000) for k in layout if k['code']=='KeyT')
+    x,y=round((x+136.592)*6),round((y+127.110)*6)
+    ImageDraw.Draw(tile).rectangle((x-8,y-8,x+8,y+8),'red')
+    tile.save(art)
+    left=Path(scratch)/'left.png'
+    left.write_bytes(base64.b64decode(catdoc['touchpad']['leftArt'].split(',')[1]))
+    make=['create','--id','test.print','--name','裁切','--out',changed]
+    call(*make,'--mural',art,'--left-art',left)
+    split=json.loads(changed.read_text())
+    assert [k for k,r in split['keys'].items() if 'background' in r]==['KeyT']
+    assert split['keys']['KeyT']['legend']=='corner'
+    assert set(split['touchpad'])=={'color','leftArt'}
+    call(*make,'--type','2D','--left-art',left,ok=False)
+    call(*make,'--mural',left,ok=False)
+    call(*make,'--profile','factory','--right-art',left,ok=False)
+    for field in ('leftArt','rightArt'):
+        checkfile.write_text(json.dumps(dict(catdoc,touchpad=dict(catdoc['touchpad'],**{field:'https://invalid'}))))
+        call('check',checkfile,ok=False)
+    split['keys']['KeyT']['legend']='hidden'
+    checkfile.write_text(json.dumps(split))
+    call('check',checkfile,ok=False)
+    proof=Path(scratch)/'proof.png'
+    call('preview',cat,'--mac','--f2','AI','--out',proof)
+    with Image.open(proof) as im:
+        assert im.size==(1536,1424) and im.format=='PNG'
+        im.verify()
+    call('tune',cat,'--id','test.cat','--name','回读','--out',changed)
+    tuned=json.loads(changed.read_text())
+    for field in ('touchpad','keys','customSounds'):
+        assert tuned[field]==catdoc[field]
+    print('PASS side artwork, mural crop, negative tests, mac preview and tune preservation')
     call('create','--profile','factory','--id',original['id'],'--name',original['name'],'--out',changed)
     assert json.loads(changed.read_text())==original
     assert not original['keys'] and original['backlight']['mode']==original['padEffect']['mode']=='off'
@@ -193,6 +241,22 @@ with tempfile.TemporaryDirectory(dir=archive.parent) as scratch:
     def agent_call(*args):
         return subprocess.run([sys.executable,'-I','-B',str(tool),*args],cwd=isolated,
                               check=True,capture_output=True,text=True).stdout
+    # Compare the portable rendering and Android's proof on the key design landmarks.
+    call('preview',cat,'--out',proof)
+    for path in (proof,root/'evidence/blackcat-native.png'):
+        with Image.open(path) as image:
+            assert image.size==(1536,1424)
+            def midpoint(box,match):
+                x,y,r,b=box
+                points=[i for i in range(x,r) for j in range(y,b) if match(*image.getpixel((i,j))[:3])]
+                assert points,box
+                return (min(points)+max(points))/2
+            green=midpoint((570,264,664,340),lambda r,g,b:g>r+65 and g>b+15)
+            blue=midpoint((884,264,976,340),lambda r,g,b:b>r+65 and b>g+15)
+            nose=midpoint((745,367,800,398),lambda r,g,b:r>g+40)
+            assert abs((green+blue)/2-nose)<=1
+            assert image.crop((446,816,1095,1284)).getcolors(1)
+            print('PASS',path.name,'eye midpoint', (green+blue)/2,'nose',nose,'solid pad')
     assert len(agent_call('keys').split())==78
     assert '静音' in agent_call('create','--profile','factory','--name','默认静音','--id','test.gray','--out','gray.skin.json')
     assert '静音' in agent_call('tune','gray.skin.json','--id','folio','--name','灰色','--out','quiet.skin.json')

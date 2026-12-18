@@ -4,6 +4,13 @@
 
 根对象支持 `schema`、`id`、`name`、`version`、`author`、`sku`、`type`、`keys`、`semantic`、`style`、`body`、`touchpad`、`geometry`、`backlight`、`padEffect`、`keySound` 和 `customSounds`。`factory` 轮廓和 `customSounds` 需要 Smartype 0.9 或更高版本。
 
+## 分区贴图与跨键裁切（Smartype 0.10.0）
+
+- 3D 的 `touchpad.leftArt`、`touchpad.rightArt` 和 `touchpad.art` 均可单独省略，分别对应 `--left-art`、`--right-art` 和 `--art`。三处共用下文的触控板格式和全包解码预算。掌托图等比居中、不镜像、按透明度叠加，左右各有 52 × 100 mm 可绘制范围，中心距离触控区中线 92 mm。只替代该侧内置装饰。中央触控区独立，纯色时用 `--mark none`，省略 `--art`。
+- 键位规则新增可选 `legend`，值为 `center`（默认）或 `corner`（左上角加描边）。对由应用绘制字符的普通圆角键生效。原厂印字、圆形打字机、图标和完整键面保留原布局。动态键仍按当前语义切换。旧客户端不认识新增字段，兼容时删除两个侧图字段和逐键 legend。
+- `create --mural` 只用于 3D soft。输入透明 PNG 整图，宽高比容差 0.5%，最多 2000 万像素，文件不超过 20 MiB。以毫米计，中心坐标为 `(1000*top[0]+136.592, 1000*top[2]+127.110)`，半宽和半高分别为 `500*size[0]` 和 `500*size[1]`。再分别乘以图片宽/273.184 和高/121.918。跳过全透明键，输出逐键 `background`，默认带 `legend: corner`，可传 `--legend center` 保持居中。常规印字大小 `--size` 范围 10 至 24。原图不打包。
+- `preview INPUT.skin.json --out proof.png [--mac] [--f2 Screenshot|AI|Volume] [--font-file 字体路径]` 按实际 CN 模板、应用掌托尺寸和语义优先级回读，输出 1536 像素宽的静态正视图。推荐使用含中文字符的字体。字体、原厂复合印字、内置装饰与边框近似，灯效、动态轨迹和空间光照须在应用内验证。跨键裁切和离线预览需要 Pillow 10+。
+
 ## 最小可导入示例
 
 ```json

@@ -78,11 +78,12 @@ class SkinCodec(layout: List<KeySlot>, private val verifyImage: (ByteArray) -> U
         val keys = rules.entrySet().associate { (code, raw) ->
             require(idPattern.matches(code) && (sku != "CN" || code in keyMap)) { "未知物理键位 " + code.take(48) }
             require(raw.isJsonObject) { "按键规则必须是对象" }
-            val rule = raw.asJsonObject.only("backgroundColor background full variants")
+            val rule = raw.asJsonObject.only("backgroundColor background full variants legend")
             val item = Decoration(rule.colorOrNull("backgroundColor"),
                 rule.get("background")?.let { images.load(it) },
                 rule.get("full")?.let { images.load(it) },
-                images.map(rule.dict("variants", true)))
+                images.map(rule.dict("variants", true)),
+                rule.choice("legend", "center corner", "center") == "corner")
             if (item.color != null || item.background != null ||
                 (item.full != null && keyMap[code]?.dynamic != true) ||
                 item.variants.keys.any { sku!="CN" || it in labels[code].orEmpty() }) visual = true
@@ -124,7 +125,7 @@ class SkinCodec(layout: List<KeySlot>, private val verifyImage: (ByteArray) -> U
             return result
         }
         val body = s.dict("body").only("color").color("color")
-        val pad = s.dict("touchpad").only("color art")
+        val pad = s.dict("touchpad").only("color art leftArt rightArt")
         val geo = s.dict("geometry").only("shape depthMm allKeys profile")
         geo.choice("shape", "rounded")
         geo.integer("depthMm", if(factory) 0..0 else 2..2)
@@ -137,6 +138,8 @@ class SkinCodec(layout: List<KeySlot>, private val verifyImage: (ByteArray) -> U
         require(labels.size in 1..128 && labels.distinct().size == labels.size &&
             (sku != "CN" || labels.toSet() == keyMap.keys)) { "3D 皮肤需完整覆盖物理键且无重复" }
         return result.copy(body = body, pad = pad.color("color"),
+            leftArt = pad.get("leftArt")?.let { images.load(it, true) },
+            rightArt = pad.get("rightArt")?.let { images.load(it, true) },
             padArt = pad.get("art")?.let { images.load(it, true) },
             profile = geo.choice("profile", "soft typewriter factory", "soft"))
     }
